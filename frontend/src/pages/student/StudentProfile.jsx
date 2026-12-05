@@ -424,7 +424,7 @@ const StudentProfile = () => {
         student={student}
       />
     </div>
-      );
+  );
 };
 
-      export default StudentProfile;
+export default StudentProfile;
