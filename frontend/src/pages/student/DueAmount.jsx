@@ -106,47 +106,44 @@ const DueAmount = () => {
         <p className="text-sm text-gray-400 mt-1">Tuition, school transport / bus, and annual activity fee ledger</p>
       </div>
 
-      {/* Top 3 Summary Cards matching reference screenshot */}
+      {/* Top 3 Glass Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        {/* Total Fee */}
-        <div className="bg-[#079BB5] rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
-          <p className="text-xs font-semibold uppercase tracking-wider text-white/80">Total Fee</p>
-          <h3 className="text-3xl font-black mt-2">₹ {data.totalFee.toLocaleString('en-IN')}</h3>
-          <p className="text-xs text-white/70 mt-2">Academic Year 2025-2026</p>
-          <div className="absolute right-3 bottom-3 opacity-15">
+        <div className="glass-panel rounded-2xl p-6 border-cyan-500/30 bg-gradient-to-br from-cyan-500/15 via-transparent to-transparent relative overflow-hidden">
+          <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">Total Fee</p>
+          <h3 className="text-3xl font-black text-white mt-2">₹ {data.totalFee.toLocaleString('en-IN')}</h3>
+          <p className="text-xs text-slate-400 mt-2">Academic Year 2025-2026</p>
+          <div className="absolute right-3 bottom-3 text-cyan-400/20">
             <Wallet className="w-16 h-16" />
           </div>
         </div>
 
-        {/* Paid Amount */}
-        <div className="bg-[#16A34A] rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
-          <p className="text-xs font-semibold uppercase tracking-wider text-white/80">Paid Amount</p>
-          <h3 className="text-3xl font-black mt-2">₹ {data.paidAmount.toLocaleString('en-IN')}</h3>
-          <p className="text-xs text-white/70 mt-2">Verified Receipts</p>
-          <div className="absolute right-3 bottom-3 opacity-15">
+        <div className="glass-panel rounded-2xl p-6 border-emerald-500/30 bg-gradient-to-br from-emerald-500/15 via-transparent to-transparent relative overflow-hidden">
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">Paid Amount</p>
+          <h3 className="text-3xl font-black text-white mt-2">₹ {data.paidAmount.toLocaleString('en-IN')}</h3>
+          <p className="text-xs text-slate-400 mt-2">Verified Receipts</p>
+          <div className="absolute right-3 bottom-3 text-emerald-400/20">
             <CheckCircle className="w-16 h-16" />
           </div>
         </div>
 
-        {/* Due Amount */}
-        <div className="bg-[#DC3545] rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
-          <p className="text-xs font-semibold uppercase tracking-wider text-white/80">Due Amount</p>
-          <h3 className="text-3xl font-black mt-2">₹ {data.dueAmount.toLocaleString('en-IN')}</h3>
-          <p className="text-xs text-white/70 mt-2">Due Date: 30 Apr 2026</p>
-          <div className="absolute right-3 bottom-3 opacity-15">
+        <div className="glass-panel rounded-2xl p-6 border-rose-500/30 bg-gradient-to-br from-rose-500/15 via-transparent to-transparent relative overflow-hidden">
+          <p className="text-xs font-semibold uppercase tracking-wider text-rose-300">Due Amount</p>
+          <h3 className="text-3xl font-black text-white mt-2">₹ {data.dueAmount.toLocaleString('en-IN')}</h3>
+          <p className="text-xs text-slate-400 mt-2">Due Date: 30 Apr 2026</p>
+          <div className="absolute right-3 bottom-3 text-rose-400/20">
             <AlertCircle className="w-16 h-16" />
           </div>
         </div>
       </div>
 
-      {/* Fee History Table matching screenshot */}
-      <div className="bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white tracking-wide">Fee History</h2>
+      {/* Fee History Table */}
+      <div className="glass-panel rounded-3xl p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 className="text-xl font-bold text-white tracking-tight">Fee History</h2>
           {data.dueAmount > 0 && (
             <button
               onClick={() => setShowPaymentModal(true)}
-              className="px-4 py-2 bg-[#DC3545] hover:bg-[#c22e3c] text-white text-xs font-bold rounded-xl flex items-center gap-2 transition shadow-lg shadow-[#DC3545]/20"
+              className="px-4 py-2 bg-gradient-to-r from-rose-500 to-pink-600 hover:brightness-110 text-white text-xs font-bold rounded-xl flex items-center gap-2 transition shadow-[0_8px_20px_-4px_rgba(244,63,94,0.45)] self-start sm:self-auto"
             >
               <QrCode className="w-4 h-4" />
               <span>Scan QR & Pay (₹ {data.dueAmount.toLocaleString('en-IN')})</span>
@@ -157,7 +154,7 @@ const DueAmount = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#232a3b] text-xs font-semibold uppercase tracking-wider text-gray-400">
+              <tr className="border-b border-white/[0.08] text-xs font-semibold uppercase tracking-wider text-slate-400">
                 <th className="py-3.5 px-4 w-12">#</th>
                 <th className="py-3.5 px-4">Purpose</th>
                 <th className="py-3.5 px-4">Amount</th>
@@ -166,19 +163,19 @@ const DueAmount = () => {
                 <th className="py-3.5 px-4">Receipt</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1e2433] text-sm">
+            <tbody className="divide-y divide-white/[0.06] text-sm">
               {data.history.map((item) => (
-                <tr key={item.id} className="hover:bg-[#161c28] transition-colors">
-                  <td className="py-4 px-4 text-gray-400 font-semibold">{item.id}</td>
+                <tr key={item.id} className="hover:bg-white/[0.04] transition-colors">
+                  <td className="py-4 px-4 text-slate-400 font-semibold">{item.id}</td>
                   <td className="py-4 px-4 font-bold text-white">{item.purpose}</td>
-                  <td className="py-4 px-4 font-semibold text-gray-200">₹ {item.amount.toLocaleString('en-IN')}</td>
-                  <td className="py-4 px-4 text-gray-400">{item.date}</td>
+                  <td className="py-4 px-4 font-semibold text-slate-200">₹ {item.amount.toLocaleString('en-IN')}</td>
+                  <td className="py-4 px-4 text-slate-400">{item.date}</td>
                   <td className="py-4 px-4">
                     <span
                       className={`inline-block px-3 py-1 text-xs font-bold rounded-lg ${
                         item.status === 'Paid'
-                          ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                          : 'bg-red-500/10 text-red-400 border border-red-500/30'
+                          ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
+                          : 'bg-rose-500/15 text-rose-300 border border-rose-400/30'
                       }`}
                     >
                       {item.status}
@@ -188,7 +185,7 @@ const DueAmount = () => {
                     {item.status === 'Paid' ? (
                       <button
                         onClick={() => handleDownloadReceipt(item.purpose)}
-                        className="px-3 py-1.5 bg-[#171d2b] hover:bg-[#232a3b] text-[#079BB5] border border-[#232a3b] rounded-lg text-xs font-semibold flex items-center gap-1.5 transition"
+                        className="px-3 py-1.5 glass-card-inner hover:bg-white/[0.08] text-cyan-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Download</span>
@@ -196,7 +193,7 @@ const DueAmount = () => {
                     ) : (
                       <button
                         onClick={() => setShowPaymentModal(true)}
-                        className="px-3.5 py-1.5 bg-[#DC3545] hover:bg-[#c82837] text-white rounded-lg text-xs font-bold transition shadow-md shadow-[#DC3545]/20 flex items-center gap-1.5"
+                        className="px-3.5 py-1.5 bg-gradient-to-r from-rose-500 to-pink-600 hover:brightness-110 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5"
                       >
                         <QrCode className="w-3.5 h-3.5" />
                         <span>Pay Now</span>
@@ -213,31 +210,31 @@ const DueAmount = () => {
       {/* QR Code UPI Payment Modal */}
       {showPaymentModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-[#121622] border border-[#232a3b] rounded-3xl p-6 shadow-2xl relative text-center">
+          <div className="w-full max-w-sm glass-panel rounded-3xl p-6 relative text-center animate-page-enter">
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-[#232a3b]">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 bg-[#079BB5]/20 rounded-lg text-[#079BB5]">
+                <div className="p-1.5 bg-cyan-500/15 rounded-lg text-cyan-300">
                   <Smartphone className="w-4 h-4" />
                 </div>
                 <h3 className="text-sm font-bold text-white">Scan & Pay via UPI</h3>
               </div>
               <button
                 onClick={() => setShowPaymentModal(false)}
-                className="text-gray-400 hover:text-white text-lg font-bold p-1"
+                className="text-slate-400 hover:text-white text-lg font-bold p-1"
               >
                 ✕
               </button>
             </div>
 
             {/* Total Payable Banner */}
-            <div className="my-4 py-2 px-4 rounded-xl bg-[#171d2b] border border-[#232a3b] flex items-center justify-between">
-              <span className="text-xs text-gray-400 font-medium">Term 2 School Fee:</span>
-              <span className="text-xl font-black text-emerald-400">₹ {(data.dueAmount || 3500).toLocaleString('en-IN')}</span>
+            <div className="my-4 py-2.5 px-4 rounded-xl glass-card-inner flex items-center justify-between">
+              <span className="text-xs text-slate-400 font-medium">Term 2 School Fee:</span>
+              <span className="text-xl font-black text-emerald-300">₹ {(data.dueAmount || 3500).toLocaleString('en-IN')}</span>
             </div>
 
             {/* QR Code Container with High Contrast White Card */}
-            <div className="bg-white p-4 rounded-2xl shadow-xl inline-block mx-auto border-4 border-[#079BB5]/30">
+            <div className="bg-white p-4 rounded-2xl shadow-xl inline-block mx-auto border-4 border-cyan-400/30">
               <img
                 src={customQrImage || defaultQrUrl}
                 alt="Payment QR Code"
@@ -249,11 +246,11 @@ const DueAmount = () => {
             </div>
 
             {/* UPI ID Pill with Copy button */}
-            <div className="mt-4 flex items-center justify-between p-2.5 rounded-xl bg-[#171d2b] border border-[#232a3b] text-xs">
-              <span className="text-gray-400 truncate max-w-[190px]">{upiId}</span>
+            <div className="mt-4 flex items-center justify-between p-2.5 rounded-xl glass-card-inner text-xs">
+              <span className="text-slate-300 truncate max-w-[190px]">{upiId}</span>
               <button
                 onClick={handleCopyUpi}
-                className="text-[#079BB5] hover:text-[#06849a] font-semibold flex items-center gap-1 transition"
+                className="text-cyan-300 hover:text-cyan-200 font-semibold flex items-center gap-1 transition"
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span>Copy</span>
@@ -271,7 +268,7 @@ const DueAmount = () => {
               />
               <button
                 onClick={() => qrInputRef.current.click()}
-                className="text-[11px] text-gray-400 hover:text-[#079BB5] flex items-center justify-center gap-1 mx-auto transition"
+                className="text-[11px] text-slate-400 hover:text-cyan-300 flex items-center justify-center gap-1 mx-auto transition"
               >
                 <Upload className="w-3 h-3" />
                 <span>{customQrImage ? 'Replace with Another QR Image' : 'Upload Your Personal QR Image'}</span>
@@ -283,7 +280,7 @@ const DueAmount = () => {
               <button
                 onClick={handleConfirmPayment}
                 disabled={isProcessing}
-                className="w-full py-3 bg-[#16A34A] hover:bg-[#138a3e] text-white font-bold rounded-xl text-sm transition shadow-lg shadow-[#16A34A]/25 flex items-center justify-center gap-2"
+                className="w-full py-3 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-white font-bold rounded-xl text-sm transition shadow-[0_8px_24px_-4px_rgba(16,185,129,0.5)] flex items-center justify-center gap-2"
               >
                 {isProcessing ? (
                   <>
@@ -293,12 +290,12 @@ const DueAmount = () => {
                 ) : (
                   <>
                     <Check className="w-4 h-4" />
-                    <span>I Have Paid ₹ 5,000</span>
+                    <span>I Have Paid ₹ {(data.dueAmount || 3500).toLocaleString('en-IN')}</span>
                   </>
                 )}
               </button>
 
-              <p className="text-[10px] text-gray-500">
+              <p className="text-[10px] text-slate-500">
                 Encrypted with 256-bit bank level UPI security.
               </p>
             </div>

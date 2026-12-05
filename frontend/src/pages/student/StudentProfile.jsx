@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   User,
   Phone,
@@ -17,38 +17,14 @@ import {
   CreditCard,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import api, { mockStudentData } from '../../services/api';
+import { mockStudentData } from '../../services/api';
 import StudentIDCardModal from '../../components/common/StudentIDCardModal';
 import toast from 'react-hot-toast';
 
 const StudentProfile = () => {
   const { user, setUser } = useAuth();
-  const [student, setStudent] = useState(() => ({
-    ...mockStudentData.student,
-    ...(user?.profile || {}),
-    name: user?.name || mockStudentData.student.name,
-    email: user?.email || mockStudentData.student.email,
-    rollNumber: user?.rollNumber || user?.profile?.rollNumber || mockStudentData.student.rollNumber,
-    admissionNumber:
-      user?.admissionNumber || user?.profile?.registrationNumber || mockStudentData.student.admissionNumber,
-    department: user?.department || user?.profile?.department || mockStudentData.student.department,
-    batch: user?.batch || user?.profile?.batch || mockStudentData.student.batch,
-  }));
+  const student = mockStudentData.student;
   const fileInputRef = useRef(null);
-
-  useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const res = await api.get('/student/dashboard');
-        if (res.data?.success && res.data.data?.student) {
-          setStudent((prev) => ({ ...prev, ...res.data.data.student }));
-        }
-      } catch (err) {
-        console.warn('Using session student profile:', err.message);
-      }
-    };
-    fetchProfile();
-  }, []);
 
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewImage, setPreviewImage] = useState(null);
@@ -106,7 +82,7 @@ const StudentProfile = () => {
             if (resJson.data?.success && resJson.data?.avatar) {
               finalAvatarUrl = resJson.data.avatar;
             }
-          } catch (jsonErr) {}
+          } catch (jsonErr) { }
         }
       } else if (previewImage) {
         try {
@@ -114,7 +90,7 @@ const StudentProfile = () => {
           if (resJson.data?.success && resJson.data?.avatar) {
             finalAvatarUrl = resJson.data.avatar;
           }
-        } catch (jsonErr) {}
+        } catch (jsonErr) { }
       }
 
       // 2. Update React Auth Context
@@ -170,37 +146,37 @@ const StudentProfile = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Student Profile</h1>
-          <p className="text-sm text-gray-400 mt-1">Official Student Record & Class Teacher Details</p>
+          <p className="text-sm text-slate-400 mt-1">Official Student Record & Class Teacher Details</p>
         </div>
 
         <button
           onClick={() => setShowIdCardModal(true)}
-          className="px-4 py-2.5 bg-gradient-to-r from-[#079BB5] to-[#16A34A] hover:brightness-110 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-[#079BB5]/20 flex items-center gap-2 self-start sm:self-auto"
+          className="px-4 py-2.5 bg-gradient-to-r from-cyan-500 via-blue-500 to-emerald-500 hover:brightness-110 text-white rounded-xl text-xs font-bold transition shadow-[0_8px_22px_-4px_rgba(6,182,212,0.5)] flex items-center gap-2 self-start sm:self-auto"
         >
           <CreditCard className="w-4 h-4" />
-          <span>View School ID Card 🪪</span>
+          <span>View Digital ID Card 🪪</span>
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Profile Card with Photo Uploader */}
-        <div className="bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl flex flex-col items-center text-center">
+        <div className="glass-panel rounded-3xl p-6 flex flex-col items-center text-center">
           {/* Avatar with Camera Overlay */}
           <div className="relative group cursor-pointer" onClick={() => fileInputRef.current.click()}>
             <img
               src={currentAvatar}
               alt={user?.name || student.name}
-              className="w-32 h-32 rounded-full object-cover ring-4 ring-[#079BB5]/50 shadow-2xl transition duration-300 group-hover:brightness-75"
+              className="w-32 h-32 rounded-full object-cover ring-4 ring-cyan-400/50 shadow-[0_0_25px_rgba(6,182,212,0.3)] transition duration-300 group-hover:brightness-75"
             />
-            
+
             {/* Camera Hover Overlay */}
-            <div className="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white transition-opacity duration-200">
-              <Camera className="w-7 h-7 text-[#079BB5]" />
+            <div className="absolute inset-0 rounded-full bg-black/55 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white transition-opacity duration-200 backdrop-blur-xs">
+              <Camera className="w-7 h-7 text-cyan-400" />
               <span className="text-[11px] font-semibold mt-1">Change Photo</span>
             </div>
 
             {/* Active Status Dot */}
-            <span className="absolute bottom-1 right-2 p-2 bg-[#16A34A] rounded-full ring-4 ring-[#121622]" />
+            <span className="absolute bottom-1 right-2 p-2 bg-emerald-500 rounded-full ring-4 ring-[#0B0E17]" />
 
             {/* Hidden Native File Input */}
             <input
@@ -218,7 +194,7 @@ const StudentProfile = () => {
               <button
                 onClick={handleSavePicture}
                 disabled={isUploading}
-                className="px-3.5 py-1.5 bg-[#16A34A] hover:bg-[#138a3e] text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-md shadow-[#16A34A]/20 transition"
+                className="px-3.5 py-1.5 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-md transition"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Save Photo</span>
@@ -228,7 +204,7 @@ const StudentProfile = () => {
                   setPreviewImage(null);
                   setSelectedFile(null);
                 }}
-                className="px-3 py-1.5 bg-[#1f2737] hover:bg-[#283246] text-gray-300 text-xs font-medium rounded-lg flex items-center gap-1 transition"
+                className="px-3 py-1.5 glass-card-inner hover:bg-white/[0.1] text-slate-300 text-xs font-medium rounded-lg flex items-center gap-1 transition"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Cancel</span>
@@ -237,8 +213,8 @@ const StudentProfile = () => {
           )}
 
           {/* Preset Avatar Selection */}
-          <div className="w-full mt-4 pt-4 border-t border-[#232a3b]">
-            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-2">
+          <div className="w-full mt-4 pt-4 border-t border-white/[0.08]">
+            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
               Or Choose Preset Avatar
             </p>
             <div className="flex justify-center gap-2">
@@ -249,7 +225,7 @@ const StudentProfile = () => {
                   alt={`Preset ${idx + 1}`}
                   onClick={() => handleSelectPreset(presetUrl)}
                   className={`w-9 h-9 rounded-full object-cover cursor-pointer border-2 transition hover:scale-110 ${
-                    user?.avatar === presetUrl ? 'border-[#079BB5] ring-2 ring-[#079BB5]/40' : 'border-transparent'
+                    user?.avatar === presetUrl ? 'border-cyan-400 ring-2 ring-cyan-400/40' : 'border-transparent'
                   }`}
                 />
               ))}
@@ -257,88 +233,89 @@ const StudentProfile = () => {
           </div>
 
           <h2 className="text-xl font-bold text-white mt-5">{user?.name || student.name}</h2>
-          <p className="text-xs text-[#079BB5] font-semibold mt-0.5">{student.batch}</p>
-          <p className="text-xs text-gray-400">{student.department}</p>
+          <p className="text-xs text-cyan-300 font-semibold mt-0.5">{student.batch}</p>
+          <p className="text-xs text-slate-400">{student.department}</p>
 
-          <div className="w-full mt-6 pt-6 border-t border-[#232a3b] space-y-3 text-left text-sm">
+          <div className="w-full mt-6 pt-6 border-t border-white/[0.08] space-y-3 text-left text-sm">
             <div className="flex justify-between">
-              <span className="text-gray-400 text-xs">Roll Number:</span>
+              <span className="text-slate-400 text-xs">Roll Number:</span>
               <span className="font-semibold text-white text-xs">{student.rollNumber || '18'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400 text-xs">Admission No:</span>
+              <span className="text-slate-400 text-xs">Admission No:</span>
               <span className="font-semibold text-white text-xs">{student.admissionNumber || 'SCH-2022-10A-018'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400 text-xs">Class & Section:</span>
-              <span className="font-semibold text-white text-xs">{student.department}</span>
+              <span className="text-slate-400 text-xs">Class & Section:</span>
+              <span className="font-semibold text-white text-xs">Class 10 - Section A</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400 text-xs">Academic Year:</span>
+              <span className="text-slate-400 text-xs">Academic Year:</span>
               <span className="font-semibold text-white text-xs">2025 – 2026</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400 text-xs">Blood Group:</span>
+              <span className="text-slate-400 text-xs">Blood Group:</span>
               <span className="font-semibold text-white text-xs">{student.bloodGroup || 'O+'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400 text-xs">Parent / Guardian:</span>
+              <span className="text-slate-400 text-xs">Parent / Guardian:</span>
               <span className="font-semibold text-white text-xs">{student.parentName || 'Mr. Ashok Pradhan'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400 text-xs">Bus / Transport:</span>
+              <span className="text-slate-400 text-xs">Bus / Transport:</span>
               <span className="font-semibold text-white text-xs">{student.busRoute || 'Route 7 (City Center)'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400 text-xs">Enrollment Status:</span>
-              <span className="font-semibold text-emerald-400 text-xs">Active Regular</span>
+              <span className="text-slate-400 text-xs">Enrollment Status:</span>
+              <span className="font-semibold text-emerald-300 text-xs">Active Regular</span>
             </div>
           </div>
         </div>
 
         {/* Class Teacher Details Card */}
-        <div className="lg:col-span-2 bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl space-y-6">
-          <div className="flex items-center gap-3 pb-4 border-b border-[#232a3b]">
-            <div className="p-3 bg-[#475569] rounded-xl text-white">
+        <div className="lg:col-span-2 glass-panel rounded-3xl p-6 space-y-6">
+          <div className="flex items-center gap-3 pb-4 border-b border-white/[0.08]">
+            <div className="p-3 bg-cyan-500/15 border border-cyan-400/25 rounded-2xl text-cyan-300">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
               <h3 className="text-lg font-bold text-white">Assigned Class Teacher</h3>
-              <p className="text-xs text-gray-400">Class Mentor for academic progress and parent communication</p>
+              <p className="text-xs text-slate-400">Class Mentor for academic progress and parent communication</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl bg-[#171d2b] border border-[#232a3b] space-y-1">
-              <p className="text-xs text-gray-400 font-semibold uppercase">Class Teacher</p>
+            <div className="p-4 rounded-2xl glass-card-inner space-y-1">
+              <p className="text-xs text-slate-400 font-semibold uppercase">Class Teacher</p>
               <p className="text-base font-bold text-white">{student.proctor.name}</p>
-              <p className="text-xs text-[#079BB5]">Senior Science Teacher</p>
+              <p className="text-xs text-cyan-300">Senior Science Teacher</p>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#171d2b] border border-[#232a3b] space-y-1">
-              <p className="text-xs text-gray-400 font-semibold uppercase">School Wing</p>
+            <div className="p-4 rounded-2xl glass-card-inner space-y-1">
+              <p className="text-xs text-slate-400 font-semibold uppercase">School Wing</p>
               <p className="text-base font-bold text-white">Secondary Wing (Classes 9 & 10)</p>
-              <p className="text-xs text-gray-400">CBSE Curriculum</p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-[#171d2b] border border-[#232a3b] space-y-1">
-              <p className="text-xs text-gray-400 font-semibold uppercase">Contact Phone</p>
-              <p className="text-base font-bold text-emerald-400 flex items-center gap-2">
-                <Phone className="w-4 h-4" /> {student.proctor.phone}
-              </p>
-              <p className="text-xs text-gray-400">Calling Hours: 02:00 PM - 04:00 PM</p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-[#171d2b] border border-[#232a3b] space-y-1">
-              <p className="text-xs text-gray-400 font-semibold uppercase">Teacher Email</p>
-              <p className="text-base font-bold text-[#079BB5] flex items-center gap-2">
-                <Mail className="w-4 h-4" /> {student.proctor.email}
-              </p>
-              <p className="text-xs text-gray-400">{student.proctor.cabin}</p>
+              <p className="text-xs text-slate-400">CBSE Curriculum</p>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#171d2b]/60 border border-[#232a3b] text-xs text-gray-300 leading-relaxed">
+            <div className="p-4 rounded-2xl glass-card-inner space-y-1">
+              <p className="text-xs text-slate-400 font-semibold uppercase">Contact Phone</p>
+              <p className="text-base font-bold text-emerald-300 flex items-center gap-2">
+                <Phone className="w-4 h-4" /> {student.proctor.phone}
+              </p>
+              <p className="text-xs text-slate-400">Calling Hours: 02:00 PM - 04:00 PM</p>
+            </div>
+
+            <div className="p-4 rounded-2xl glass-card-inner space-y-1">
+              <p className="text-xs text-slate-400 font-semibold uppercase">Teacher Email</p>
+              <p className="text-base font-bold text-cyan-300 flex items-center gap-2">
+                <Mail className="w-4 h-4" /> {student.proctor.email}
+              </p>
+              <p className="text-xs text-slate-400">{student.proctor.cabin}</p>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl glass-card-inner text-xs text-slate-300 leading-relaxed">
             <strong className="text-white">Note:</strong> Parent-Teacher Meetings (PTM) are organized every month. For leave sanctions, school diary signatures, or academic guidance, parents can visit during visiting hours or submit a request directly through the School Helpdesk tab.
           </div>
         </div>

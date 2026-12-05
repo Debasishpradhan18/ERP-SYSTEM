@@ -1,37 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Award, Download, Calendar, FileText, CheckCircle, Trophy, Sparkles } from 'lucide-react';
-import api, { mockExaminationData } from '../../services/api';
+import { mockExaminationData } from '../../services/api';
 import confetti from 'canvas-confetti';
 import toast from 'react-hot-toast';
 
 const ExaminationResults = () => {
   const [activeTab, setActiveTab] = useState('Results');
-  const [selectedSemester, setSelectedSemester] = useState('Term 2 Final Assessment');
-  const [data, setData] = useState(mockExaminationData);
-
-  useEffect(() => {
-    const fetchExam = async () => {
-      try {
-        const res = await api.get('/student/examination');
-        if (res.data?.success) {
-          setData((prev) => ({
-            ...prev,
-            currentSemester: res.data.currentSemester || prev.currentSemester,
-            sgpa: res.data.sgpa ?? prev.sgpa,
-            cgpa: res.data.cgpa ?? prev.cgpa,
-            percentage: res.data.percentage || prev.percentage,
-            grade: res.data.grade || prev.grade,
-            rank: res.data.rank || prev.rank,
-            schedule: res.data.schedule?.length ? res.data.schedule : prev.schedule,
-            results: res.data.results?.length ? res.data.results : prev.results,
-          }));
-        }
-      } catch (err) {
-        console.warn('Using fallback exam data:', err.message);
-      }
-    };
-    fetchExam();
-  }, []);
+  const [selectedSemester, setSelectedSemester] = useState('Term 1 (Half-Yearly)');
+  const data = mockExaminationData;
 
   const handleDownloadMarksheet = () => {
     confetti({
@@ -39,21 +15,21 @@ const ExaminationResults = () => {
       spread: 70,
       origin: { y: 0.6 },
     });
-    toast.success('Downloading Official Class 10 Report Card PDF...');
+    toast.success('Downloading Official Term 1 Report Card PDF...');
   };
 
   return (
     <div className="space-y-6">
-      {/* Navigation Tabs matching reference screenshot */}
-      <div className="flex items-center gap-2 border-b border-[#232a3b] pb-4">
-        {['Exam Schedule', 'Periodic Tests', 'Results'].map((tab) => (
+      {/* Navigation Glass Tabs */}
+      <div className="flex items-center gap-2 border-b border-white/[0.08] pb-4 flex-wrap">
+        {['Exam Schedule', 'Internal Marks', 'Results'].map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
             className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
               activeTab === tab
-                ? 'bg-[#079BB5] text-white shadow-lg shadow-[#079BB5]/20'
-                : 'text-gray-400 hover:text-white hover:bg-[#161c28]'
+                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-[0_8px_20px_-4px_rgba(6,182,212,0.5)]'
+                : 'glass-card-inner text-slate-400 hover:text-white'
             }`}
           >
             {tab === 'Results' ? 'Report Card' : tab}
@@ -66,48 +42,48 @@ const ExaminationResults = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold text-white tracking-tight">Academic Report Card</h1>
-              <p className="text-xs text-gray-400 mt-1">Term-wise evaluation, subject marks, and class rankings</p>
+              <p className="text-xs text-slate-400 mt-1">Term-wise evaluation, subject marks, and class rankings</p>
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-gray-400">Assessment:</span>
+              <span className="text-xs font-semibold text-slate-400">Assessment:</span>
               <select
                 value={selectedSemester}
                 onChange={(e) => setSelectedSemester(e.target.value)}
-                className="bg-[#171d2b] border border-[#232a3b] rounded-xl py-2 px-3 text-sm text-white font-medium focus:outline-none focus:border-[#079BB5]"
+                className="glass-input rounded-xl py-2 px-3.5 text-sm text-white font-medium focus:outline-none"
               >
-                <option value="Term 2 Final Assessment">Term 2 Final Assessment</option>
-                <option value="Term 1 Half-Yearly">Term 1 Half-Yearly Exam</option>
-                <option value="Periodic Test 2">Periodic Test 2 (Unit Test 2)</option>
-                <option value="Periodic Test 1">Periodic Test 1 (Unit Test 1)</option>
+                <option value="Term 1 (Half-Yearly)">Term 1 (Half-Yearly)</option>
+                <option value="Periodic Test 2">Periodic Test 2</option>
+                <option value="Periodic Test 1">Periodic Test 1</option>
+                <option value="Annual Final Exam">Annual Final Exam</option>
               </select>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Subject-wise Marks Table */}
-            <div className="lg:col-span-2 bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl">
+            <div className="lg:col-span-2 glass-panel rounded-3xl p-6">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#232a3b] text-xs font-semibold uppercase tracking-wider text-gray-400">
+                    <tr className="border-b border-white/[0.08] text-xs font-semibold uppercase tracking-wider text-slate-400">
                       <th className="py-3.5 px-4">Subject</th>
                       <th className="py-3.5 px-4">Max Marks</th>
                       <th className="py-3.5 px-4">Marks Obtained</th>
                       <th className="py-3.5 px-4">Grade</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1e2433] text-sm">
+                  <tbody className="divide-y divide-white/[0.06] text-sm">
                     {data.results.map((r) => (
-                      <tr key={r.id} className="hover:bg-[#161c28] transition-colors">
+                      <tr key={r.id} className="hover:bg-white/[0.04] transition-colors">
                         <td className="py-4 px-4 font-semibold text-white">{r.subject}</td>
-                        <td className="py-4 px-4 text-gray-400">{r.maxMarks}</td>
+                        <td className="py-4 px-4 text-slate-400">{r.maxMarks}</td>
                         <td className="py-4 px-4 font-bold text-white">{r.marksObtained}</td>
                         <td className="py-4 px-4">
                           <span className={`inline-block px-3 py-1 text-xs font-bold rounded-lg ${
                             r.grade.startsWith('A')
-                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                              : 'bg-blue-500/10 text-blue-400 border border-blue-500/30'
+                              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
+                              : 'bg-blue-500/15 text-blue-300 border border-blue-400/30'
                           }`}>
                             {r.grade}
                           </span>
@@ -119,34 +95,39 @@ const ExaminationResults = () => {
               </div>
             </div>
 
-            {/* School Scorecard & Download Badge */}
-            <div className="bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl flex flex-col items-center justify-between text-center relative overflow-hidden">
+            {/* GPA Scorecard & Download Badge */}
+            <div className="glass-panel rounded-3xl p-6 flex flex-col items-center justify-between text-center relative overflow-hidden">
               <div className="w-full">
-                <div className="p-3 bg-amber-500/10 text-amber-400 rounded-full inline-flex mb-3 border border-amber-500/20">
-                  <Trophy className="w-10 h-10" />
+                <div className="p-3 bg-amber-500/15 text-amber-300 rounded-2xl inline-flex mb-3 border border-amber-400/25 shadow-[0_0_20px_-4px_rgba(245,158,11,0.4)]">
+                  <Trophy className="w-9 h-9" />
                 </div>
 
                 <div className="my-4 space-y-4">
-                  <div className="p-4 rounded-xl bg-[#171d2b] border border-[#232a3b]">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Overall Percentage</p>
-                    <p className="text-4xl font-black text-amber-400 mt-1">{data.percentage || '91.8%'}</p>
-                    <span className="text-[11px] text-gray-400 mt-0.5 block">Grade: {data.grade || 'A1'} (Outstanding)</span>
+                  <div className="p-4 rounded-2xl glass-card-inner">
+                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Overall Percentage</p>
+                    <p className="text-4xl font-black text-amber-300 mt-1">{data.percentage || '91.8%'}</p>
+                    <span className="text-[11px] text-slate-400 mt-0.5 block">Grade: {data.grade || 'A1'} (Outstanding)</span>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#171d2b] border border-[#232a3b]">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Class Rank</p>
-                    <p className="text-4xl font-black text-emerald-400 mt-1">{data.rank || '3rd'}</p>
-                    <span className="text-[11px] text-gray-400 mt-0.5 block">Top 5% in Standard 10</span>
+                  <div className="p-4 rounded-2xl glass-card-inner">
+                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Class Rank</p>
+                    <p className="text-4xl font-black text-emerald-300 mt-1">{data.rank || '3rd'}</p>
+                    <span className="text-[11px] text-slate-400 mt-0.5 block">Top 5% in Standard 10</span>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-[#171d2b] border border-[#232a3b]">
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Class Standing</p>
+                    <p className="text-sm font-bold text-white mt-1">{data.rank || 'Rank 3 in Class 10-A'}</p>
                   </div>
                 </div>
               </div>
 
               <button
                 onClick={handleDownloadMarksheet}
-                className="w-full py-3 bg-[#079BB5] hover:bg-[#06849a] text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-[#079BB5]/20 mt-4"
+                className="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-[0_8px_24px_-4px_rgba(6,182,212,0.5)] mt-4"
               >
                 <Download className="w-4 h-4" />
-                <span>Download Report Card PDF</span>
+                <span>Download Report Card</span>
               </button>
             </div>
           </div>
@@ -154,25 +135,25 @@ const ExaminationResults = () => {
       )}
 
       {activeTab === 'Exam Schedule' && (
-        <div className="bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl space-y-4">
-          <h2 className="text-lg font-bold text-white tracking-wide">Upcoming Examination Date Sheet</h2>
+        <div className="glass-panel rounded-3xl p-6 space-y-4">
+          <h2 className="text-lg font-bold text-white tracking-tight">Upcoming Examination Date Sheet</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#232a3b] text-xs font-semibold uppercase tracking-wider text-gray-400">
+                <tr className="border-b border-white/[0.08] text-xs font-semibold uppercase tracking-wider text-slate-400">
                   <th className="py-3 px-4">Subject</th>
                   <th className="py-3 px-4">Date</th>
                   <th className="py-3 px-4">Time</th>
                   <th className="py-3 px-4">Room</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1e2433] text-sm">
+              <tbody className="divide-y divide-white/[0.06] text-sm">
                 {data.schedule.map((s) => (
-                  <tr key={s.id} className="hover:bg-[#161c28]">
+                  <tr key={s.id} className="hover:bg-white/[0.04]">
                     <td className="py-4 px-4 font-semibold text-white">{s.subject}</td>
-                    <td className="py-4 px-4 text-gray-300">{s.date}</td>
-                    <td className="py-4 px-4 text-emerald-400">{s.time}</td>
-                    <td className="py-4 px-4 text-gray-400">{s.room}</td>
+                    <td className="py-4 px-4 text-slate-300">{s.date}</td>
+                    <td className="py-4 px-4 text-emerald-300">{s.time}</td>
+                    <td className="py-4 px-4 text-slate-400">{s.room}</td>
                   </tr>
                 ))}
               </tbody>
@@ -181,28 +162,28 @@ const ExaminationResults = () => {
         </div>
       )}
 
-      {activeTab === 'Periodic Tests' && (
-        <div className="bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl space-y-4">
-          <h2 className="text-lg font-bold text-white tracking-wide">Periodic Assessment & Unit Tests</h2>
+      {activeTab === 'Internal Marks' && (
+        <div className="glass-panel rounded-3xl p-6 space-y-4">
+          <h2 className="text-lg font-bold text-white tracking-tight">Periodic Assessment & Unit Tests</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#232a3b] text-xs font-semibold uppercase tracking-wider text-gray-400">
+                <tr className="border-b border-white/[0.08] text-xs font-semibold uppercase tracking-wider text-slate-400">
                   <th className="py-3 px-4">Subject</th>
-                  <th className="py-3 px-4">Unit Test 1 (20)</th>
-                  <th className="py-3 px-4">Unit Test 2 (20)</th>
-                  <th className="py-3 px-4">Notebook / Project (10)</th>
+                  <th className="py-3 px-4">Mid Test 1 (30)</th>
+                  <th className="py-3 px-4">Mid Test 2 (30)</th>
+                  <th className="py-3 px-4">Assignment (10)</th>
                   <th className="py-3 px-4">Internal Total (50)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1e2433] text-sm">
+              <tbody className="divide-y divide-white/[0.06] text-sm">
                 {data.internalMarks.map((m) => (
-                  <tr key={m.id} className="hover:bg-[#161c28]">
+                  <tr key={m.id} className="hover:bg-white/[0.04]">
                     <td className="py-4 px-4 font-semibold text-white">{m.subject}</td>
-                    <td className="py-4 px-4 text-gray-300">{m.test1}</td>
-                    <td className="py-4 px-4 text-gray-300">{m.test2}</td>
-                    <td className="py-4 px-4 text-gray-300">{m.assignment}</td>
-                    <td className="py-4 px-4 font-bold text-[#079BB5]">{m.total}</td>
+                    <td className="py-4 px-4 text-slate-300">{m.test1}</td>
+                    <td className="py-4 px-4 text-slate-300">{m.test2}</td>
+                    <td className="py-4 px-4 text-slate-300">{m.assignment}</td>
+                    <td className="py-4 px-4 font-bold text-cyan-300">{m.total}</td>
                   </tr>
                 ))}
               </tbody>

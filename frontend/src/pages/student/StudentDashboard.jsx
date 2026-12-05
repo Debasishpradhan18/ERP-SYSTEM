@@ -96,40 +96,44 @@ const StudentDashboard = () => {
   return (
     <div className="space-y-6">
       {/* Welcome Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-        <div>
-          <div className="flex items-center gap-2">
+      <div className="glass-panel rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
+        <div className="absolute -right-12 -top-12 w-48 h-48 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative z-10">
+          <div className="flex items-center gap-2.5">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Welcome, {studentFirstName}
+              Welcome,{' '}
+              <span className="bg-gradient-to-r from-cyan-300 via-blue-300 to-purple-300 bg-clip-text text-transparent">
+                {studentFirstName}
+              </span>
             </h1>
-            <span className="text-2xl sm:text-3xl animate-bounce">👋</span>
+            <span className="text-2xl sm:text-3xl">👋</span>
           </div>
-          <p className="text-sm text-gray-400 mt-1 font-medium">
-            {department} &bull; Roll No: {rollNumber}
+          <p className="text-sm text-slate-400 mt-1 font-medium">
+            {department} &bull; Roll No: <span className="text-cyan-300 font-semibold">{rollNumber}</span>
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="relative z-10 flex items-center gap-2.5 flex-wrap">
           <button
             onClick={() => setShowIdCard(true)}
-            className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#079BB5]/20 to-[#16A34A]/20 border border-[#079BB5]/40 text-xs font-bold text-white flex items-center gap-1.5 hover:brightness-125 transition shadow-sm"
+            className="px-4 py-2 rounded-full bg-gradient-to-r from-cyan-500/20 via-blue-500/20 to-purple-500/20 border border-cyan-400/40 text-xs font-semibold text-white flex items-center gap-1.5 hover:border-cyan-300/70 hover:shadow-[0_0_20px_-4px_rgba(6,182,212,0.5)] transition-all"
           >
-            <CreditCard className="w-3.5 h-3.5 text-[#079BB5]" />
+            <CreditCard className="w-3.5 h-3.5 text-cyan-300" />
             <span>School ID 🪪</span>
           </button>
 
-          <div className="px-3.5 py-1.5 rounded-full bg-[#171d2b] border border-[#232a3b] text-xs font-semibold text-[#079BB5] flex items-center gap-1.5">
+          <div className="px-3.5 py-2 rounded-full glass-card-inner text-xs font-semibold text-cyan-300 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{department}</span>
           </div>
 
-          <div className="px-3.5 py-1.5 rounded-full bg-[#171d2b] border border-[#232a3b] text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+          <div className="px-3.5 py-2 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
             <span>Grade: {gradeLabel} ({percentageLabel})</span>
           </div>
         </div>
       </div>
 
-      {/* The Six Colorful Module Cards */}
+      {/* The Six Glassmorphism Module Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         {cards.map((c) => (
           <ModuleCard
@@ -146,12 +150,15 @@ const StudentDashboard = () => {
       {/* Bottom Section: Attendance Overview & Today's Timetable */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Attendance Overview Card */}
-        <div className="bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+        <div className="glass-panel rounded-3xl p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-white tracking-wide">Attendance Overview</h2>
+            <div>
+              <h2 className="text-lg font-bold text-white tracking-tight">Attendance Overview</h2>
+              <p className="text-xs text-slate-400 mt-0.5">Live class & practical attendance status</p>
+            </div>
             <button
               onClick={() => navigate('/student/attendance')}
-              className="text-xs font-semibold text-[#079BB5] hover:text-[#06869c] flex items-center gap-1 transition"
+              className="px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-400/25 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20 flex items-center gap-1 transition"
             >
               <span>View Details</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -162,72 +169,77 @@ const StudentDashboard = () => {
             <CircularGauge
               percentage={dashboardData.attendanceOverview?.theory || 94}
               label="Classes"
-              color="#079BB5"
+              color="#06B6D4"
             />
             <CircularGauge
               percentage={dashboardData.attendanceOverview?.lab || 88}
               label="Practicals"
-              color="#16A34A"
+              color="#10B981"
             />
             <CircularGauge
               percentage={dashboardData.attendanceOverview?.total || 92}
               label="Overall"
-              color="#7C3AED"
+              color="#8B5CF6"
             />
           </div>
 
-          <div className="pt-4 mt-2 border-t border-[#232a3b]/70 flex items-center justify-between text-xs text-gray-400">
+          <div className="pt-4 mt-2 border-t border-white/[0.08] flex items-center justify-between text-xs text-slate-400">
             <span>CBSE Minimum Requirement: 75%</span>
-            <span className="text-emerald-400 font-medium">Eligible for Final Exams</span>
+            <span className="text-emerald-400 font-semibold">Eligible for Final Exams</span>
           </div>
         </div>
 
         {/* Today's Timetable Card */}
-        <div className="bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+        <div className="glass-panel rounded-3xl p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-[#7C3AED]" />
-              <h2 className="text-lg font-bold text-white tracking-wide">Today's Timetable</h2>
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-purple-500/15 border border-purple-400/30 text-purple-300">
+                <Clock className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-white tracking-tight">Today's Timetable</h2>
+                <p className="text-xs text-slate-400">Daily period schedule</p>
+              </div>
             </div>
             <button
               onClick={() => navigate('/student/timetable')}
-              className="text-xs font-semibold text-[#7C3AED] hover:text-[#6929d5] flex items-center gap-1 transition"
+              className="px-3 py-1.5 rounded-xl bg-purple-500/10 border border-purple-400/25 text-xs font-semibold text-purple-300 hover:bg-purple-500/20 flex items-center gap-1 transition"
             >
               <span>Full Schedule</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="space-y-3 my-auto">
+          <div className="space-y-2.5 my-auto">
             {dashboardData.todayTimetable?.slice(0, 3).map((item, idx) => (
               <div
                 key={item.id || idx}
-                className="flex items-center justify-between p-3.5 rounded-xl bg-[#171d2b] border border-[#232a3b] hover:border-[#7C3AED]/40 transition group"
+                className="flex items-center justify-between p-3.5 rounded-2xl glass-card-inner hover:bg-white/[0.06] hover:border-purple-400/35 transition-all group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-2 h-10 rounded-full bg-[#7C3AED] group-hover:scale-105 transition-transform" />
+                  <div className="w-1.5 h-10 rounded-full bg-gradient-to-b from-cyan-400 to-purple-500 group-hover:scale-y-110 transition-transform" />
                   <div>
                     <h4 className="text-sm font-bold text-white">{item.subject}</h4>
-                    <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
+                    <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
                       <span>{item.faculty}</span>
-                      <span>•</span>
-                      <span className="text-gray-300 flex items-center gap-0.5">
-                        <MapPin className="w-3 h-3 text-gray-400" /> {item.room}
+                      <span>&bull;</span>
+                      <span className="text-slate-300 flex items-center gap-0.5">
+                        <MapPin className="w-3 h-3 text-cyan-400" /> {item.room}
                       </span>
                     </p>
                   </div>
                 </div>
 
-                <div className="text-xs font-semibold text-gray-300 bg-[#0d1017] px-3 py-1.5 rounded-lg border border-[#232a3b]">
+                <div className="text-[11px] font-semibold text-cyan-200 bg-white/[0.05] px-3 py-1.5 rounded-xl border border-white/[0.09] shrink-0">
                   {item.time}
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="pt-4 mt-2 border-t border-[#232a3b]/70 flex items-center justify-between text-xs text-gray-400">
-            <span>Room location: Block A & B</span>
-            <span className="text-[#079BB5]">{dashboardData.todayTimetable?.length || 0} Classes Today</span>
+          <div className="pt-4 mt-2 border-t border-white/[0.08] flex items-center justify-between text-xs text-slate-400">
+            <span>School Wing: Secondary Block</span>
+            <span className="text-cyan-300 font-semibold">{dashboardData.todayTimetable?.length || 0} Classes Today</span>
           </div>
         </div>
       </div>

@@ -62,38 +62,48 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       {/* Mobile backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
+          className="fixed inset-0 bg-black/70 backdrop-blur-md z-40 lg:hidden transition-opacity"
           onClick={() => setIsOpen(false)}
         />
       )}
 
-      {/* Sidebar container */}
+      {/* Glass Sidebar container */}
       <aside
-        className={`fixed top-0 left-0 bottom-0 z-50 w-64 bg-[#0d1017] border-r border-[#1e2433] flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 left-0 bottom-0 z-50 w-64 bg-[#0B0E17]/75 backdrop-blur-2xl border-r border-white/[0.08] shadow-[8px_0_32px_rgba(0,0,0,0.45)] flex flex-col transition-transform duration-300 ease-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Brand header */}
-        <div className="h-16 flex items-center justify-between px-6 border-b border-[#1e2433]/70">
+        <div className="h-16 flex items-center justify-between px-5 border-b border-white/[0.07]">
           <div
-            className="flex items-center gap-2.5 cursor-pointer"
+            className="flex items-center gap-3 cursor-pointer group"
             onClick={() => navigate(getDashboardPath(role))}
           >
-            <div className="p-2 bg-[#079BB5]/20 rounded-lg text-[#079BB5]">
-              <GraduationCap className="w-6 h-6" />
+            <div className="p-2 rounded-xl bg-gradient-to-br from-cyan-500/25 via-blue-500/20 to-purple-500/25 border border-cyan-400/30 text-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.2)] group-hover:scale-105 transition-transform">
+              <GraduationCap className="w-5 h-5" />
             </div>
-            <span className="text-xl font-bold tracking-tight text-white">School ERP</span>
+            <div>
+              <span className="text-lg font-extrabold tracking-tight text-white block leading-none">
+                School{' '}
+                <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+                  ERP
+                </span>
+              </span>
+              <span className="text-[10px] uppercase tracking-widest text-slate-400 font-medium">
+                {role === 'admin' ? 'Admin Suite' : role === 'teacher' ? 'Teacher Suite' : 'Student Portal'}
+              </span>
+            </div>
           </div>
           <button
             onClick={() => setIsOpen(false)}
-            className="p-1 text-gray-400 hover:text-white lg:hidden"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] lg:hidden transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Navigation list */}
-        <div className="flex-1 overflow-y-auto px-4 py-5 space-y-1.5">
+        <div className="flex-1 overflow-y-auto px-3.5 py-5 space-y-1">
           {links.map((link) => {
             const Icon = link.icon;
             return (
@@ -102,25 +112,33 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                 to={link.path}
                 onClick={() => setIsOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  `group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
                     isActive
-                      ? 'bg-[#079BB5] text-white shadow-md shadow-[#079BB5]/20 font-semibold'
-                      : 'text-gray-400 hover:text-gray-100 hover:bg-[#161c28]'
+                      ? 'bg-gradient-to-r from-cyan-500/25 via-blue-500/20 to-purple-500/15 text-white border border-cyan-400/35 shadow-[0_4px_20px_-4px_rgba(6,182,212,0.35)] font-semibold'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05] border border-transparent hover:border-white/[0.06]'
                   }`
                 }
               >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{link.name}</span>
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={`w-4 h-4 shrink-0 transition-colors ${
+                        isActive ? 'text-cyan-300' : 'text-slate-400 group-hover:text-cyan-300'
+                      }`}
+                    />
+                    <span className="truncate">{link.name}</span>
+                  </>
+                )}
               </NavLink>
             );
           })}
         </div>
 
         {/* Footer / Logout */}
-        <div className="p-4 border-t border-[#1e2433]/70">
+        <div className="p-3.5 border-t border-white/[0.07]">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-4 py-2 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors"
+            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-rose-400 bg-rose-500/[0.06] border border-rose-500/15 hover:bg-rose-500/15 hover:border-rose-500/30 hover:text-rose-300 transition-all"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>

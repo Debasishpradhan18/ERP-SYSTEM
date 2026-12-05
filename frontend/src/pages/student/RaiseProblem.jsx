@@ -79,33 +79,33 @@ const RaiseProblem = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        {/* Left Side: Submission Form matching reference screenshot */}
-        <div className="lg:col-span-3 bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl">
+        {/* Left Side: Glass Submission Form */}
+        <div className="lg:col-span-3 glass-panel rounded-3xl p-6">
           <h2 className="text-lg font-bold text-white mb-4">Submit New Ticket</h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
                 Category *
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-[#171d2b] border border-[#232a3b] rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none focus:border-[#079BB5]"
+                className="w-full glass-input rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none"
               >
                 <option value="Attendance Issue">Attendance Issue</option>
                 <option value="Fee Issue">Fee Issue</option>
                 <option value="Timetable Issue">Timetable Issue</option>
-                <option value="Faculty Issue">Faculty Issue</option>
+                <option value="Leave Application">Leave Application</option>
+                <option value="Transport / Bus">Transport / Bus</option>
                 <option value="Examination Issue">Examination Issue</option>
                 <option value="Technical Issue">Technical Issue</option>
-                <option value="Hostel Issue">Hostel Issue</option>
                 <option value="Other">Other</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
                 Problem Title *
               </label>
               <input
@@ -113,51 +113,51 @@ const RaiseProblem = () => {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Attendance not updated"
-                className="w-full bg-[#171d2b] border border-[#232a3b] rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none focus:border-[#079BB5]"
+                className="w-full glass-input rounded-xl py-2.5 px-3.5 text-sm text-white placeholder-slate-500 focus:outline-none"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
                 Description *
               </label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="My last two classes were marked absent, but I was present in the class. Please check and update my attendance."
-                className="w-full bg-[#171d2b] border border-[#232a3b] rounded-xl py-2.5 px-3.5 text-sm text-white focus:outline-none focus:border-[#079BB5] h-28"
+                placeholder="Describe your request or issue in detail..."
+                className="w-full glass-input rounded-xl py-2.5 px-3.5 text-sm text-white placeholder-slate-500 focus:outline-none h-28"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
                 Upload Attachment (Optional)
               </label>
               <div className="flex items-center gap-3">
                 <input
                   type="file"
                   onChange={(e) => setFile(e.target.files[0])}
-                  className="block w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#171d2b] file:text-[#079BB5] hover:file:bg-[#232a3b] cursor-pointer"
+                  className="block w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border file:border-white/10 file:text-xs file:font-semibold file:bg-white/[0.06] file:text-cyan-300 hover:file:bg-white/[0.12] cursor-pointer"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
                 Priority
               </label>
               <div className="flex items-center gap-6">
                 {['Low', 'Medium', 'High'].map((p) => (
-                  <label key={p} className="flex items-center gap-2 cursor-pointer text-sm text-gray-300">
+                  <label key={p} className="flex items-center gap-2 cursor-pointer text-sm text-slate-300">
                     <input
                       type="radio"
                       name="priority"
                       value={p}
                       checked={priority === p}
                       onChange={() => setPriority(p)}
-                      className="text-[#079BB5] focus:ring-0"
+                      className="accent-cyan-400 focus:ring-0"
                     />
                     <span>{p}</span>
                   </label>
@@ -168,19 +168,19 @@ const RaiseProblem = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 bg-[#7C3AED] hover:bg-[#6d28d9] text-white font-bold rounded-xl text-sm transition shadow-lg shadow-[#7C3AED]/20 flex items-center justify-center gap-2 mt-4"
+              className="w-full py-3 bg-gradient-to-r from-purple-500 via-blue-600 to-cyan-500 hover:brightness-110 text-white font-bold rounded-xl text-sm transition shadow-[0_8px_24px_-4px_rgba(139,92,246,0.5)] flex items-center justify-center gap-2 mt-4"
             >
               <Send className="w-4 h-4" />
-              <span>{submitting ? 'Submitting...' : 'Submit Complaint'}</span>
+              <span>{submitting ? 'Submitting...' : 'Submit Ticket'}</span>
             </button>
           </form>
         </div>
 
-        {/* Right Side: My Complaints matching reference screenshot */}
-        <div className="lg:col-span-2 bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-[#232a3b]">
-            <h2 className="text-lg font-bold text-white">My Complaints</h2>
-            <span className="text-xs bg-[#079BB5]/20 text-[#079BB5] px-2.5 py-1 rounded-full font-semibold">
+        {/* Right Side: My Requests */}
+        <div className="lg:col-span-2 glass-panel rounded-3xl p-6 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+            <h2 className="text-lg font-bold text-white">My Requests</h2>
+            <span className="text-xs bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 px-2.5 py-1 rounded-full font-semibold">
               {complaints.length} Total
             </span>
           </div>
@@ -188,20 +188,20 @@ const RaiseProblem = () => {
           <div className="space-y-3">
             {complaints.map((c) => {
               const isExpanded = expandedId === c._id || expandedId === c.ticketId;
-              let statusBadge = 'bg-amber-500/10 text-amber-400 border border-amber-500/30';
-              if (c.status === 'Resolved') {
-                statusBadge = 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+              let statusBadge = 'bg-amber-500/15 text-amber-300 border border-amber-400/30';
+              if (c.status === 'Resolved' || c.status === 'Approved') {
+                statusBadge = 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
               } else if (c.status === 'Rejected') {
-                statusBadge = 'bg-red-500/10 text-red-400 border border-red-500/30';
+                statusBadge = 'bg-rose-500/15 text-rose-300 border border-rose-400/30';
               }
 
               return (
                 <div
                   key={c._id || c.ticketId}
-                  className="p-4 rounded-xl bg-[#171d2b] border border-[#232a3b] hover:border-[#079BB5]/40 transition space-y-2"
+                  className="p-4 rounded-2xl glass-card-inner hover:border-cyan-400/35 transition space-y-2"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-[#079BB5]">{c.ticketId}</span>
+                    <span className="text-sm font-bold text-cyan-300">{c.ticketId}</span>
                     <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${statusBadge}`}>
                       {c.status}
                     </span>
@@ -209,16 +209,16 @@ const RaiseProblem = () => {
 
                   <div>
                     <h4 className="text-sm font-semibold text-white">{c.title}</h4>
-                    <p className="text-xs text-gray-400 mt-0.5">{c.category}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{c.category}</p>
                   </div>
 
-                  <p className="text-xs text-gray-300 line-clamp-2 mt-1">{c.description}</p>
+                  <p className="text-xs text-slate-300 line-clamp-2 mt-1">{c.description}</p>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-[#232a3b]/60 text-[11px] text-gray-400">
+                  <div className="flex items-center justify-between pt-2 border-t border-white/[0.07] text-[11px] text-slate-400">
                     <span>Priority: {c.priority}</span>
                     <button
                       onClick={() => setExpandedId(isExpanded ? null : (c._id || c.ticketId))}
-                      className="text-[#079BB5] hover:underline flex items-center gap-0.5 font-medium"
+                      className="text-cyan-300 hover:underline flex items-center gap-0.5 font-medium"
                     >
                       <span>{isExpanded ? 'Less' : 'Details'}</span>
                       {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -226,10 +226,10 @@ const RaiseProblem = () => {
                   </div>
 
                   {isExpanded && (
-                    <div className="pt-2 text-xs text-gray-300 space-y-2 bg-[#0e121a] p-3 rounded-lg border border-[#232a3b]">
-                      <p><strong className="text-gray-400">Full Description:</strong> {c.description}</p>
+                    <div className="pt-2 text-xs text-slate-300 space-y-2 bg-black/30 p-3 rounded-xl border border-white/[0.07]">
+                      <p><strong className="text-slate-400">Full Description:</strong> {c.description}</p>
                       {c.adminResponse && (
-                        <p className="text-emerald-400">
+                        <p className="text-emerald-300">
                           <strong>Admin Response:</strong> {c.adminResponse}
                         </p>
                       )}
