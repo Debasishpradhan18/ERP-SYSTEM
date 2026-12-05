@@ -274,9 +274,9 @@ export const getStudentExamination = async (req, res) => {
     const schedule = [
       { id: 1, subject: 'Mathematics', date: '16 Feb 2026', time: '09:00 AM - 12:00 PM', room: 'Hall A' },
       { id: 2, subject: 'Science', date: '19 Feb 2026', time: '09:00 AM - 12:00 PM', room: 'Hall A' },
-      { id: 3, subject: 'English', date: '22 Feb 2026', time: '09:00 AM - 12:00 PM', room: 'Hall A' },
-      { id: 4, subject: 'Social Science', date: '25 Feb 2026', time: '09:00 AM - 12:00 PM', room: 'Hall A' },
-      { id: 5, subject: 'Computer Science', date: '28 Feb 2026', time: '09:00 AM - 12:00 PM', room: 'IT Lab' },
+      { id: 3, subject: 'Chemistry', date: '22 Feb 2026', time: '09:00 AM - 12:00 PM', room: 'Chemistry Lab' },
+      { id: 4, subject: 'General Knowledge (GK)', date: '25 Feb 2026', time: '09:00 AM - 12:00 PM', room: 'Hall A' },
+      { id: 5, subject: 'Odia', date: '28 Feb 2026', time: '09:00 AM - 12:00 PM', room: 'Hall A' },
     ];
 
     res.json({

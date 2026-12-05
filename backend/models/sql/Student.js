@@ -24,35 +24,35 @@ const Student = sequelize.define('Student', {
   },
   course: {
     type: DataTypes.STRING,
-    defaultValue: 'B.Tech',
+    defaultValue: 'Secondary School (CBSE)',
   },
   department: {
     type: DataTypes.STRING,
-    defaultValue: 'Computer Science & Engineering',
+    defaultValue: 'Class 10 - Section A',
   },
   currentSemester: {
     type: DataTypes.INTEGER,
-    defaultValue: 6,
+    defaultValue: 10,
   },
   batch: {
     type: DataTypes.STRING,
-    defaultValue: 'Final Year',
+    defaultValue: 'Class 10-A | Academic Year 2025-26',
   },
   sgpa: {
     type: DataTypes.DECIMAL(4, 2),
-    defaultValue: 8.42,
+    defaultValue: 9.20,
   },
   cgpa: {
     type: DataTypes.DECIMAL(4, 2),
-    defaultValue: 8.31,
+    defaultValue: 9.18,
   },
   proctorName: {
     type: DataTypes.STRING,
-    defaultValue: 'Dr. Anand Sharma',
+    defaultValue: 'Mrs. Sunita Sharma',
   },
   proctorEmail: {
     type: DataTypes.STRING,
-    defaultValue: 'anand.sharma@campuserp.edu',
+    defaultValue: 'sunita.sharma@schoolerp.edu',
   },
   proctorPhone: {
     type: DataTypes.STRING,
@@ -60,23 +60,23 @@ const Student = sequelize.define('Student', {
   },
   proctorDepartment: {
     type: DataTypes.STRING,
-    defaultValue: 'Computer Science & Engineering',
+    defaultValue: 'Senior Science Teacher',
   },
   proctorCabin: {
     type: DataTypes.STRING,
-    defaultValue: 'Block B - 302',
+    defaultValue: 'Classroom 10-A (2nd Floor)',
   },
   totalFee: {
     type: DataTypes.DECIMAL(10, 2),
-    defaultValue: 60000.00,
+    defaultValue: 45000.00,
   },
   paidFee: {
     type: DataTypes.DECIMAL(10, 2),
-    defaultValue: 55000.00,
+    defaultValue: 41500.00,
   },
   dueFee: {
     type: DataTypes.DECIMAL(10, 2),
-    defaultValue: 5000.00,
+    defaultValue: 3500.00,
   },
 }, {
   tableName: 'students',

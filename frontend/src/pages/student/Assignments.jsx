@@ -6,16 +6,16 @@ const Assignments = () => {
   const [assignments, setAssignments] = useState([
     {
       id: 1,
-      title: 'NCERT Chapter 8: Trigonometry & Quadratic Equations Worksheet',
+      title: 'Trigonometry & Quadratic Equations Practice Worksheet',
       subject: 'Mathematics',
-      faculty: 'Mr. R. K. Mishra',
-      dueDate: '20 Feb 2026',
+      faculty: 'Mrs. Sunita Sharma',
+      dueDate: '16 May 2026',
       status: 'Pending',
       marks: 'Pending',
     },
     {
       id: 2,
-      title: 'Science Practical File: Acid-Base Indicators & Biology Diagrams',
+      title: 'Science Practical File: Light Reflection & Human Eye Diagrams',
       subject: 'Science',
       faculty: 'Mrs. Sunita Sharma',
       dueDate: '16 Feb 2026',
@@ -24,18 +24,27 @@ const Assignments = () => {
     },
     {
       id: 3,
-      title: 'English Essay: "Role of Youth in Environmental Protection"',
-      subject: 'English',
-      faculty: 'Ms. Ananya Sen',
+      title: 'Chemistry Lab Record: Acids, Bases & Periodic Classification',
+      subject: 'Chemistry',
+      faculty: 'Dr. S. Mohanty',
       dueDate: '12 Feb 2026',
       status: 'Graded',
       marks: '18 / 20',
     },
     {
       id: 4,
-      title: 'Social Science Map Work: Major River Valley Projects & Minerals',
-      subject: 'Social Science',
+      title: 'General Knowledge Quiz Preparation: Indian History & Current Affairs',
+      subject: 'General Knowledge (GK)',
       faculty: 'Mr. P. K. Sahoo',
+      dueDate: '22 Feb 2026',
+      status: 'Pending',
+      marks: 'Pending',
+    },
+    {
+      id: 5,
+      title: 'Odia Sahitya Rachana: "Prakruti O Manisha" Essay & Grammar',
+      subject: 'Odia',
+      faculty: 'Mrs. Sasmita Panda',
       dueDate: '24 Feb 2026',
       status: 'Pending',
       marks: 'Pending',
@@ -48,15 +57,15 @@ const Assignments = () => {
     setAssignments(
       assignments.map((a) => (a.id === id ? { ...a, status: 'Submitted' } : a))
     );
-    toast.success('Homework submitted successfully to subject teacher!');
+    toast.success('Assignment submitted successfully!');
     setActiveUploadId(null);
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Homework & Assignments</h1>
-        <p className="text-sm text-gray-400 mt-1">Class 10-A daily homework, teacher feedback, and digital submissions</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Assignments</h1>
+        <p className="text-sm text-gray-400 mt-1">Coursework tasks, submission portals, and grading evaluation</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -70,11 +79,10 @@ const Assignments = () => {
                 {item.subject}
               </span>
               <span
-                className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
-                  item.status === 'Graded' || item.status === 'Submitted'
-                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                    : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
-                }`}
+                className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${item.status === 'Graded' || item.status === 'Submitted'
+                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+                  : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                  }`}
               >
                 {item.status}
               </span>

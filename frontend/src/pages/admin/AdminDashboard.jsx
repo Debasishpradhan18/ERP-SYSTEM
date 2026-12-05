@@ -15,17 +15,24 @@ import api, { mockAdminStats } from '../../services/api';
 
 const AdminDashboard = () => {
   const [dashboard, setDashboard] = useState(mockAdminStats);
+  const [studentsList, setStudentsList] = useState([]);
 
   useEffect(() => {
     const fetchAdminStats = async () => {
       try {
-        const res = await api.get('/admin/dashboard');
-        if (res.data?.success) {
+        const [statsRes, studentsRes] = await Promise.all([
+          api.get('/admin/dashboard'),
+          api.get('/admin/students'),
+        ]);
+        if (statsRes.data?.success) {
           setDashboard({
-            stats: res.data.stats,
-            attendanceSummary: res.data.attendanceSummary,
-            complaintsOverview: res.data.complaintsOverview,
+            stats: statsRes.data.stats,
+            attendanceSummary: statsRes.data.attendanceSummary,
+            complaintsOverview: statsRes.data.complaintsOverview,
           });
+        }
+        if (studentsRes.data?.success && studentsRes.data.students?.length) {
+          setStudentsList(studentsRes.data.students);
         }
       } catch (err) {
         console.warn('Admin stats fetch note:', err.message);
@@ -44,8 +51,8 @@ const AdminDashboard = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Admin Dashboard</h1>
-        <p className="text-sm text-gray-400 mt-1">University Institutional Control & Analytics</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Principal & Admin Dashboard</h1>
+        <p className="text-sm text-gray-400 mt-1">School Institutional Control, Classes & Student Analytics</p>
       </div>
 
       {/* 4 Stat Cards matching reference screenshot */}
@@ -128,7 +135,7 @@ const AdminDashboard = () => {
           </div>
 
           <p className="text-center text-xs text-gray-400 mt-2">
-            Campus-wide aggregate student attendance this semester
+            School-wide aggregate student attendance this academic term
           </p>
         </div>
 
@@ -160,6 +167,72 @@ const AdminDashboard = () => {
           <p className="text-center text-xs text-gray-400 mt-2">
             22 of 39 complaints successfully resolved this academic cycle
           </p>
+        </div>
+      </div>
+
+      {/* Enrolled Students Directory */}
+      <div className="bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold text-white tracking-wide">Enrolled School Students</h2>
+            <p className="text-xs text-gray-400 mt-0.5">
+              Showing {studentsList.length} registered students across Class 10 sections
+            </p>
+          </div>
+          <span className="text-xs bg-[#079BB5]/15 text-[#079BB5] px-3 py-1 rounded-full font-semibold border border-[#079BB5]/30 self-start sm:self-auto">
+            Academic Year 2025-26
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#232a3b] text-xs font-semibold uppercase tracking-wider text-gray-400">
+                <th className="py-3 px-4">Roll No</th>
+                <th className="py-3 px-4">Student Name</th>
+                <th className="py-3 px-4">Class & Section</th>
+                <th className="py-3 px-4">Admission No</th>
+                <th className="py-3 px-4">Grade / %</th>
+                <th className="py-3 px-4">Fee Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#1e2433] text-sm">
+              {studentsList.map((s) => (
+                <tr key={s.id || s.rollNumber} className="hover:bg-[#161c28] transition-colors">
+                  <td className="py-3.5 px-4 font-mono font-bold text-[#079BB5]">{s.rollNumber}</td>
+                  <td className="py-3.5 px-4">
+                    <div className="font-semibold text-white">{s.user?.name || s.name}</div>
+                    <div className="text-xs text-gray-400">{s.user?.email}</div>
+                  </td>
+                  <td className="py-3.5 px-4 text-gray-300">{s.department}</td>
+                  <td className="py-3.5 px-4 font-mono text-xs text-gray-400">{s.registrationNumber}</td>
+                  <td className="py-3.5 px-4">
+                    <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                      {s.grade || 'A1'} {s.percentage ? `(${s.percentage})` : ''}
+                    </span>
+                  </td>
+                  <td className="py-3.5 px-4">
+                    {Number(s.dueFee) > 0 ? (
+                      <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-red-500/10 text-red-400 border border-red-500/30">
+                        Due ₹{Number(s.dueFee).toLocaleString('en-IN')}
+                      </span>
+                    ) : (
+                      <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                        Paid
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {studentsList.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-6 text-center text-xs text-gray-400">
+                    No student records loaded yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

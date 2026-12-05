@@ -13,7 +13,7 @@ const Result = sequelize.define('Result', {
   },
   semester: {
     type: DataTypes.INTEGER,
-    defaultValue: 6,
+    defaultValue: 10,
   },
   subject: {
     type: DataTypes.STRING,

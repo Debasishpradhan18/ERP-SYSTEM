@@ -57,9 +57,11 @@ export const getFacultyDashboard = async (req, res) => {
     }
 
     const assignedSubjects = faculty?.assignedSubjects || [
-      { subjectName: 'Science & Lab', subjectCode: 'SCI10', semester: 10, type: 'Theory' },
-      { subjectName: 'Physics Practical', subjectCode: 'SCI10L', semester: 10, type: 'Lab' },
       { subjectName: 'Mathematics', subjectCode: 'MAT10', semester: 10, type: 'Theory' },
+      { subjectName: 'Science', subjectCode: 'SCI10', semester: 10, type: 'Theory' },
+      { subjectName: 'Chemistry', subjectCode: 'CHE10', semester: 10, type: 'Lab' },
+      { subjectName: 'General Knowledge (GK)', subjectCode: 'GK10', semester: 10, type: 'Theory' },
+      { subjectName: 'Odia', subjectCode: 'ODI10', semester: 10, type: 'Theory' },
     ];
 
     res.json({

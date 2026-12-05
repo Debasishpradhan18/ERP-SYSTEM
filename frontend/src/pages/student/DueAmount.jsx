@@ -72,13 +72,13 @@ const DueAmount = () => {
       setIsProcessing(false);
       setPaymentSuccess(true);
       confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-      toast.success('Payment verified! Semester dues cleared.');
+      toast.success('Payment verified! Term 2 school dues cleared.');
       setData({
         ...data,
-        paidAmount: data.paidAmount + 5000,
+        paidAmount: data.paidAmount + (data.dueAmount || 3500),
         dueAmount: 0,
         history: data.history.map((h) =>
-          h.purpose === 'Semester Fee (Sem 6)'
+          h.status === 'Due'
             ? { ...h, status: 'Paid', date: 'Today', transactionId: `UPI-${Math.floor(100000 + Math.random() * 900000)}` }
             : h
         ),
@@ -94,16 +94,16 @@ const DueAmount = () => {
     toast.success(`Downloading official stamped fee receipt for ${purpose}...`);
   };
 
-  // High quality QR Code image generated for UPI payment of ₹5,000
+  // High quality QR Code image generated for UPI payment
   const defaultQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=${encodeURIComponent(
     upiId
-  )}%26pn=Campus%20ERP%20Accounts%26am=5000%26cu=INR%26tn=Semester%206%20Fee`;
+  )}%26pn=School%20ERP%20Accounts%26am=${data.dueAmount || 3500}%26cu=INR%26tn=Term%202%20School%20Fee`;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Fee Details</h1>
-        <p className="text-sm text-gray-400 mt-1">Tuition, institutional, and hostel fee ledger</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">School Fee Details</h1>
+        <p className="text-sm text-gray-400 mt-1">Tuition, school transport / bus, and annual activity fee ledger</p>
       </div>
 
       {/* Top 3 Summary Cards matching reference screenshot */}
@@ -232,8 +232,8 @@ const DueAmount = () => {
 
             {/* Total Payable Banner */}
             <div className="my-4 py-2 px-4 rounded-xl bg-[#171d2b] border border-[#232a3b] flex items-center justify-between">
-              <span className="text-xs text-gray-400 font-medium">Semester Fee (Sem 6):</span>
-              <span className="text-xl font-black text-emerald-400">₹ 5,000</span>
+              <span className="text-xs text-gray-400 font-medium">Term 2 School Fee:</span>
+              <span className="text-xl font-black text-emerald-400">₹ {(data.dueAmount || 3500).toLocaleString('en-IN')}</span>
             </div>
 
             {/* QR Code Container with High Contrast White Card */}

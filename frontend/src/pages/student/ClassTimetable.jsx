@@ -55,9 +55,9 @@ const ClassTimetable = () => {
       {activeTab === 'Today' ? (
         <div className="bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-white tracking-wide">Today's Class Schedule</h2>
+            <h2 className="text-xl font-bold text-white tracking-wide">Today's School Schedule</h2>
             <span className="text-xs bg-[#7C3AED]/20 text-[#7C3AED] px-3 py-1 rounded-full font-semibold border border-[#7C3AED]/30">
-              4 Lectures Today
+              {data.today.length} Periods Today
             </span>
           </div>
 
@@ -67,8 +67,8 @@ const ClassTimetable = () => {
                 <tr className="border-b border-[#232a3b] text-xs font-semibold uppercase tracking-wider text-gray-400">
                   <th className="py-3.5 px-4 w-12">#</th>
                   <th className="py-3.5 px-4">Subject</th>
-                  <th className="py-3.5 px-4">Faculty</th>
-                  <th className="py-3.5 px-4">Room</th>
+                  <th className="py-3.5 px-4">Teacher</th>
+                  <th className="py-3.5 px-4">Classroom</th>
                   <th className="py-3.5 px-4">Time</th>
                 </tr>
               </thead>
@@ -123,8 +123,8 @@ const ClassTimetable = () => {
                   <tr className="border-b border-[#232a3b] text-xs font-semibold uppercase tracking-wider text-gray-400">
                     <th className="py-3 px-4 w-12">#</th>
                     <th className="py-3 px-4">Subject</th>
-                    <th className="py-3 px-4">Faculty</th>
-                    <th className="py-3 px-4">Room</th>
+                    <th className="py-3 px-4">Teacher</th>
+                    <th className="py-3 px-4">Classroom</th>
                     <th className="py-3 px-4">Time</th>
                   </tr>
                 </thead>

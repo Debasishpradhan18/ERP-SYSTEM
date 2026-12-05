@@ -41,11 +41,11 @@ const Timetable = sequelize.define('Timetable', {
   },
   semester: {
     type: DataTypes.INTEGER,
-    defaultValue: 6,
+    defaultValue: 10,
   },
   department: {
     type: DataTypes.STRING,
-    defaultValue: 'Computer Science & Engineering',
+    defaultValue: 'Class 10 - Section A',
   },
   isCancelled: {
     type: DataTypes.BOOLEAN,

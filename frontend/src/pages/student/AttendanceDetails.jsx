@@ -20,12 +20,12 @@ const AttendanceDetails = () => {
   const [data, setData] = useState(mockAttendanceData);
   const [filterType, setFilterType] = useState('All');
   const [showCorrectionModal, setShowCorrectionModal] = useState(false);
-  const [correctionSubject, setCorrectionSubject] = useState('DBMS');
+  const [correctionSubject, setCorrectionSubject] = useState('Mathematics');
   const [correctionDate, setCorrectionDate] = useState('');
   const [correctionReason, setCorrectionReason] = useState('');
 
   // Attendance Simulator State
-  const [selectedSubjectCalc, setSelectedSubjectCalc] = useState('Computer Networks');
+  const [selectedSubjectCalc, setSelectedSubjectCalc] = useState('General Knowledge (GK)');
   const [hypotheticalClasses, setHypotheticalClasses] = useState(3);
   const [hypotheticalStatus, setHypotheticalStatus] = useState('attend'); // 'attend' or 'miss'
 
@@ -371,11 +371,11 @@ const AttendanceDetails = () => {
                   onChange={(e) => setCorrectionSubject(e.target.value)}
                   className="w-full bg-[#171d2b] border border-[#232a3b] rounded-xl py-2 px-3 text-sm text-white focus:outline-none focus:border-[#079BB5]"
                 >
-                  <option value="DBMS">DBMS</option>
-                  <option value="Operating System">Operating System</option>
-                  <option value="Computer Networks">Computer Networks</option>
-                  <option value="Web Technology">Web Technology</option>
-                  <option value="DBMS Lab">DBMS Lab</option>
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Science">Science</option>
+                  <option value="Chemistry">Chemistry</option>
+                  <option value="General Knowledge (GK)">General Knowledge (GK)</option>
+                  <option value="Odia">Odia</option>
                 </select>
               </div>
 

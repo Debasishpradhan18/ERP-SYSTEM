@@ -5,39 +5,39 @@ import api from '../../services/api';
 const defaultNotices = [
   {
     id: 1,
-    title: 'Mid-Semester Examination Schedule Announced',
+    title: 'Term 2 Final Examination Schedule Announced',
     category: 'Examination',
-    date: '12 May 2026',
-    content: 'The 6th Semester Mid-Term Examinations will commence from 18th May 2026. Students are requested to check the examination schedule tab for subject-wise room allotments.',
+    date: '12 Feb 2026',
+    content: 'The Class 10 Term 2 Examinations (Mathematics, Science, Chemistry, GK, Odia & English) will commence from 16th Feb 2026. Students are requested to check the Examination tab for hall allotments.',
     isImportant: true,
     postedBy: 'Controller of Examinations',
   },
   {
     id: 2,
-    title: 'Campus Placement Drive - Tech Mahindra & Infosys',
+    title: 'Monthly Parent-Teacher Meeting (PTM) Notice',
     category: 'Events',
-    date: '08 May 2026',
-    content: 'Final Year B.Tech students with CGPA >= 7.5 are eligible for the upcoming recruitment drive scheduled next Wednesday at the Main Auditorium.',
+    date: '08 Feb 2026',
+    content: 'All parents and guardians of Class 10-A students are invited for the upcoming Parent-Teacher Meeting scheduled this Saturday from 10:00 AM to 01:00 PM in Classroom 10-A.',
     isImportant: true,
-    postedBy: 'Training & Placement Cell',
+    postedBy: 'Principal Office',
   },
   {
     id: 3,
-    title: 'Semester Fee Payment Deadline Extension',
+    title: 'Term 2 Tuition & Bus Fee Payment Reminder',
     category: 'Fees',
-    date: '02 May 2026',
-    content: 'The last date to clear the remaining semester fee dues without late fee penalty has been extended to 30th April 2026.',
+    date: '02 Feb 2026',
+    content: 'The last date to clear the remaining Term 2 school tuition and transport fee dues without late fine is 30th April 2026.',
     isImportant: false,
-    postedBy: 'Finance & Accounts Section',
+    postedBy: 'School Accounts Section',
   },
   {
     id: 4,
-    title: 'Submission of Final Year Project Synopses',
+    title: 'Science & Chemistry Practical Record Submission',
     category: 'Academic',
-    date: '28 Apr 2026',
-    content: 'All project groups must submit their initial synopsis signed by their respective proctor to the department office before Friday.',
+    date: '28 Jan 2026',
+    content: 'All Class 10 students must submit their signed Science & Chemistry lab practical notebooks along with Odia & GK project files to their respective Class Teachers before Friday.',
     isImportant: false,
-    postedBy: 'HOD Computer Science',
+    postedBy: 'Class Teacher (10-A)',
   },
 ];
 
@@ -67,8 +67,8 @@ const NoticeBoard = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">College Notice Board</h1>
-          <p className="text-sm text-gray-400 mt-1">Official circulars, academic notices, and announcements</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">School Notice Board</h1>
+          <p className="text-sm text-gray-400 mt-1">Official school circulars, exam dates, and PTM announcements</p>
         </div>
 
         <div className="flex bg-[#171d2b] p-1 rounded-xl border border-[#232a3b] self-start sm:self-auto">

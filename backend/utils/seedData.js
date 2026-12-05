@@ -33,7 +33,7 @@ const seedAll = async () => {
     // 1. Create Users
     const studentUser = await User.create({
       name: 'Debasish Pradhan',
-      email: 'student@campus.edu',
+      email: 'student@schoolerp.edu',
       password: 'password123',
       role: 'student',
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
@@ -50,8 +50,8 @@ const seedAll = async () => {
     });
 
     const adminUser = await User.create({
-      name: 'System Admin',
-      email: 'admin@campus.edu',
+      name: 'Chief Administrator',
+      email: 'admin@schoolerp.edu',
       password: 'password123',
       role: 'admin',
       avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80',
@@ -61,45 +61,48 @@ const seedAll = async () => {
     // 2. Create Student Profile
     const student = await Student.create({
       user: studentUser._id,
-      rollNumber: '22CSE088',
-      registrationNumber: 'REG-2022-CSE-088',
-      course: 'B.Tech',
-      department: 'Computer Science & Engineering',
-      currentSemester: 6,
-      batch: 'Final Year',
-      sgpa: 8.42,
-      cgpa: 8.31,
-      totalFee: 60000,
-      paidFee: 55000,
-      dueFee: 5000,
+      rollNumber: '18',
+      registrationNumber: 'SCH-2022-10A-018',
+      course: 'Secondary School (CBSE)',
+      department: 'Class 10 - Section A',
+      currentSemester: 10,
+      batch: 'Class 10-A | Academic Year 2025-26',
+      sgpa: 9.20,
+      cgpa: 9.18,
+      totalFee: 45000,
+      paidFee: 41500,
+      dueFee: 3500,
       proctor: {
-        name: 'Dr. Anand Sharma',
-        email: 'anand.sharma@campuserp.edu',
+        name: 'Mrs. Sunita Sharma',
+        email: 'sunita.sharma@schoolerp.edu',
         phone: '+91 98765 43210',
-        department: 'Computer Science & Engineering',
-        cabin: 'Block B - Room 302',
+        department: 'Senior Science Teacher',
+        cabin: 'Classroom 10-A (2nd Floor)',
       },
     });
 
-    // 3. Create Faculty Profile
+    // 3. Create Teacher Profile
     await Faculty.create({
       user: facultyUser._id,
-      employeeId: 'FAC-CSE-042',
-      department: 'Computer Science & Engineering',
-      designation: 'Associate Professor',
+      employeeId: 'TCH-2020-014',
+      department: 'Secondary Wing (Classes 9 & 10)',
+      designation: 'Senior Science Teacher & Class 10-A Teacher',
       assignedSubjects: [
-        { subjectName: 'DBMS', subjectCode: 'CS601', semester: 6, type: 'Theory' },
-        { subjectName: 'DBMS Lab', subjectCode: 'CS601L', semester: 6, type: 'Lab' },
+        { subjectName: 'Mathematics', subjectCode: 'MAT10', semester: 10, type: 'Theory' },
+        { subjectName: 'Science', subjectCode: 'SCI10', semester: 10, type: 'Theory' },
+        { subjectName: 'Chemistry', subjectCode: 'CHE10', semester: 10, type: 'Lab' },
+        { subjectName: 'General Knowledge (GK)', subjectCode: 'GK10', semester: 10, type: 'Theory' },
+        { subjectName: 'Odia', subjectCode: 'ODI10', semester: 10, type: 'Theory' },
       ],
     });
 
-    // 4. Create Attendance Records matching screenshot
+    // 4. Create Attendance Records (School Syllabus)
     const attendances = [
-      { subject: 'DBMS', type: 'Theory', totalClasses: 30, presentClasses: 26, absentClasses: 4, percentage: 86.67 },
-      { subject: 'Operating System', type: 'Theory', totalClasses: 30, presentClasses: 24, absentClasses: 6, percentage: 80.00 },
-      { subject: 'Computer Networks', type: 'Theory', totalClasses: 30, presentClasses: 22, absentClasses: 8, percentage: 73.33 },
-      { subject: 'Web Technology', type: 'Lab', totalClasses: 15, presentClasses: 12, absentClasses: 3, percentage: 80.00 },
-      { subject: 'DBMS Lab', type: 'Lab', totalClasses: 15, presentClasses: 14, absentClasses: 1, percentage: 93.33 },
+      { subject: 'Mathematics', type: 'Theory', totalClasses: 38, presentClasses: 36, absentClasses: 2, percentage: 94.74 },
+      { subject: 'Science', type: 'Theory', totalClasses: 36, presentClasses: 33, absentClasses: 3, percentage: 91.67 },
+      { subject: 'Chemistry', type: 'Lab', totalClasses: 34, presentClasses: 31, absentClasses: 3, percentage: 91.18 },
+      { subject: 'General Knowledge (GK)', type: 'Theory', totalClasses: 36, presentClasses: 32, absentClasses: 4, percentage: 88.89 },
+      { subject: 'Odia', type: 'Theory', totalClasses: 36, presentClasses: 33, absentClasses: 3, percentage: 91.67 },
     ];
 
     for (const att of attendances) {
@@ -109,117 +112,117 @@ const seedAll = async () => {
       });
     }
 
-    // 5. Create Timetable records matching screenshot
+    // 5. Create Timetable records (School Syllabus)
     const timetableData = [
-      { day: 'Monday', periodNumber: 1, subject: 'DBMS', faculty: 'Prof. S. Das', room: 'Room 204', startTime: '09:00 AM', endTime: '10:00 AM', type: 'Theory' },
-      { day: 'Monday', periodNumber: 2, subject: 'Java', faculty: 'Prof. R. Mishra', room: 'Room 205', startTime: '10:00 AM', endTime: '11:00 AM', type: 'Theory' },
-      { day: 'Monday', periodNumber: 3, subject: 'Operating System', faculty: 'Prof. P. Sahoo', room: 'Room 301', startTime: '11:30 AM', endTime: '12:30 PM', type: 'Theory' },
-      { day: 'Monday', periodNumber: 4, subject: 'CN Lab', faculty: 'Prof. A. Nayak', room: 'Lab 2', startTime: '02:00 PM', endTime: '04:00 PM', type: 'Lab' },
+      { day: 'Monday', periodNumber: 1, subject: 'Mathematics', faculty: 'Mr. R. K. Mishra', room: 'Class 10-A', startTime: '08:30 AM', endTime: '09:15 AM', type: 'Theory' },
+      { day: 'Monday', periodNumber: 2, subject: 'Science', faculty: 'Mrs. Sunita Sharma', room: 'Science Lab', startTime: '09:15 AM', endTime: '10:00 AM', type: 'Theory' },
+      { day: 'Monday', periodNumber: 3, subject: 'Chemistry', faculty: 'Dr. S. Mohanty', room: 'Chemistry Lab', startTime: '10:15 AM', endTime: '11:00 AM', type: 'Lab' },
+      { day: 'Monday', periodNumber: 4, subject: 'General Knowledge (GK)', faculty: 'Mr. P. K. Sahoo', room: 'Class 10-A', startTime: '11:00 AM', endTime: '11:45 AM', type: 'Theory' },
+      { day: 'Monday', periodNumber: 5, subject: 'Odia', faculty: 'Mrs. Sasmita Panda', room: 'Class 10-A', startTime: '12:15 PM', endTime: '01:00 PM', type: 'Theory' },
 
-      { day: 'Tuesday', periodNumber: 1, subject: 'Computer Networks', faculty: 'Prof. A. Nayak', room: 'Room 204', startTime: '09:00 AM', endTime: '10:00 AM', type: 'Theory' },
-      { day: 'Tuesday', periodNumber: 2, subject: 'DBMS', faculty: 'Prof. S. Das', room: 'Room 204', startTime: '10:00 AM', endTime: '11:00 AM', type: 'Theory' },
-      { day: 'Tuesday', periodNumber: 3, subject: 'Web Technology', faculty: 'Prof. K. Verma', room: 'Room 302', startTime: '11:30 AM', endTime: '12:30 PM', type: 'Theory' },
-      { day: 'Tuesday', periodNumber: 4, subject: 'DBMS Lab', faculty: 'Prof. S. Das', room: 'Lab 1', startTime: '02:00 PM', endTime: '04:00 PM', type: 'Lab' },
+      { day: 'Tuesday', periodNumber: 1, subject: 'Science', faculty: 'Mrs. Sunita Sharma', room: 'Science Lab', startTime: '08:30 AM', endTime: '09:15 AM', type: 'Theory' },
+      { day: 'Tuesday', periodNumber: 2, subject: 'Mathematics', faculty: 'Mr. R. K. Mishra', room: 'Class 10-A', startTime: '09:15 AM', endTime: '10:00 AM', type: 'Theory' },
+      { day: 'Tuesday', periodNumber: 3, subject: 'Odia', faculty: 'Mrs. Sasmita Panda', room: 'Class 10-A', startTime: '10:15 AM', endTime: '11:00 AM', type: 'Theory' },
+      { day: 'Tuesday', periodNumber: 4, subject: 'Chemistry', faculty: 'Dr. S. Mohanty', room: 'Chemistry Lab', startTime: '11:00 AM', endTime: '11:45 AM', type: 'Lab' },
 
-      { day: 'Wednesday', periodNumber: 1, subject: 'Operating System', faculty: 'Prof. P. Sahoo', room: 'Room 301', startTime: '09:00 AM', endTime: '10:00 AM', type: 'Theory' },
-      { day: 'Wednesday', periodNumber: 2, subject: 'Software Engineering', faculty: 'Prof. M. Sen', room: 'Room 205', startTime: '10:00 AM', endTime: '11:00 AM', type: 'Theory' },
-      { day: 'Wednesday', periodNumber: 3, subject: 'Java', faculty: 'Prof. R. Mishra', room: 'Room 205', startTime: '11:30 AM', endTime: '12:30 PM', type: 'Theory' },
+      { day: 'Wednesday', periodNumber: 1, subject: 'General Knowledge (GK)', faculty: 'Mr. P. K. Sahoo', room: 'Class 10-A', startTime: '08:30 AM', endTime: '09:15 AM', type: 'Theory' },
+      { day: 'Wednesday', periodNumber: 2, subject: 'Chemistry', faculty: 'Dr. S. Mohanty', room: 'Chemistry Lab', startTime: '09:15 AM', endTime: '10:00 AM', type: 'Lab' },
+      { day: 'Wednesday', periodNumber: 3, subject: 'Odia', faculty: 'Mrs. Sasmita Panda', room: 'Class 10-A', startTime: '10:15 AM', endTime: '11:00 AM', type: 'Theory' },
 
-      { day: 'Thursday', periodNumber: 1, subject: 'DBMS', faculty: 'Prof. S. Das', room: 'Room 204', startTime: '09:00 AM', endTime: '10:00 AM', type: 'Theory' },
-      { day: 'Thursday', periodNumber: 2, subject: 'Computer Networks', faculty: 'Prof. A. Nayak', room: 'Room 204', startTime: '10:00 AM', endTime: '11:00 AM', type: 'Theory' },
-      { day: 'Thursday', periodNumber: 3, subject: 'Web Technology Lab', faculty: 'Prof. K. Verma', room: 'Lab 3', startTime: '02:00 PM', endTime: '04:00 PM', type: 'Lab' },
+      { day: 'Thursday', periodNumber: 1, subject: 'Mathematics', faculty: 'Mr. R. K. Mishra', room: 'Class 10-A', startTime: '08:30 AM', endTime: '09:15 AM', type: 'Theory' },
+      { day: 'Thursday', periodNumber: 2, subject: 'General Knowledge (GK)', faculty: 'Mr. P. K. Sahoo', room: 'Class 10-A', startTime: '09:15 AM', endTime: '10:00 AM', type: 'Theory' },
 
-      { day: 'Friday', periodNumber: 1, subject: 'Software Engineering', faculty: 'Prof. M. Sen', room: 'Room 205', startTime: '09:00 AM', endTime: '10:00 AM', type: 'Theory' },
-      { day: 'Friday', periodNumber: 2, subject: 'Operating System', faculty: 'Prof. P. Sahoo', room: 'Room 301', startTime: '10:00 AM', endTime: '11:00 AM', type: 'Theory' },
-      { day: 'Friday', periodNumber: 3, subject: 'Seminar / Project', faculty: 'Prof. S. Das', room: 'Seminar Hall', startTime: '02:00 PM', endTime: '04:00 PM', type: 'Theory' },
+      { day: 'Friday', periodNumber: 1, subject: 'Chemistry Practical', faculty: 'Dr. S. Mohanty', room: 'Chemistry Lab', startTime: '08:30 AM', endTime: '10:00 AM', type: 'Lab' },
+      { day: 'Friday', periodNumber: 2, subject: 'Odia', faculty: 'Mrs. Sasmita Panda', room: 'Class 10-A', startTime: '10:15 AM', endTime: '11:00 AM', type: 'Theory' },
     ];
 
     await Timetable.insertMany(timetableData);
 
-    // 6. Create Semester Results matching screenshot
+    // 6. Create School Report Card Results
     await Result.create({
       student: student._id,
-      semester: 6,
+      semester: 10,
       academicYear: '2025-2026',
-      sgpa: 8.42,
-      cgpa: 8.31,
+      sgpa: 9.20,
+      cgpa: 9.18,
       scores: [
-        { subject: 'DBMS', maxMarks: 100, marksObtained: 86, grade: 'A', internalMarks: 28, externalMarks: 58 },
-        { subject: 'Operating System', maxMarks: 100, marksObtained: 80, grade: 'A-', internalMarks: 26, externalMarks: 54 },
-        { subject: 'Computer Networks', maxMarks: 100, marksObtained: 78, grade: 'B+', internalMarks: 25, externalMarks: 53 },
-        { subject: 'Web Technology', maxMarks: 100, marksObtained: 88, grade: 'A', internalMarks: 29, externalMarks: 59 },
-        { subject: 'Software Engineering', maxMarks: 100, marksObtained: 82, grade: 'A-', internalMarks: 27, externalMarks: 55 },
+        { subject: 'Mathematics', maxMarks: 100, marksObtained: 95, grade: 'A1', internalMarks: 49, externalMarks: 46 },
+        { subject: 'Science', maxMarks: 100, marksObtained: 92, grade: 'A1', internalMarks: 47, externalMarks: 45 },
+        { subject: 'Chemistry', maxMarks: 100, marksObtained: 90, grade: 'A1', internalMarks: 46, externalMarks: 44 },
+        { subject: 'General Knowledge (GK)', maxMarks: 100, marksObtained: 94, grade: 'A1', internalMarks: 48, externalMarks: 46 },
+        { subject: 'Odia', maxMarks: 100, marksObtained: 91, grade: 'A1', internalMarks: 48, externalMarks: 43 },
       ],
     });
 
-    // 7. Create Fee Record matching screenshot
+    // 7. Create Fee Record
     await Fee.create({
       student: student._id,
-      semester: 6,
-      totalFee: 60000,
-      paidAmount: 55000,
-      dueAmount: 5000,
+      semester: 10,
+      totalFee: 45000,
+      paidAmount: 41500,
+      dueAmount: 3500,
       dueDate: '30 Apr 2026',
       history: [
-        { purpose: 'Semester Fee (Sem 5)', amount: 30000, date: '10 Jan 2025', status: 'Paid', transactionId: 'TXN-98412' },
-        { purpose: 'Hostel Fee', amount: 25000, date: '15 Jan 2025', status: 'Paid', transactionId: 'TXN-98934' },
-        { purpose: 'Semester Fee (Sem 6)', amount: 5000, date: '-', status: 'Due' },
+        { purpose: 'Term 1 Tuition Fee', amount: 18000, date: '10 Apr 2025', status: 'Paid', transactionId: 'TXN-98412' },
+        { purpose: 'School Transport / Bus Fee', amount: 15000, date: '15 Apr 2025', status: 'Paid', transactionId: 'TXN-98934' },
+        { purpose: 'Annual Activity & Lab Fee', amount: 8500, date: '10 Jul 2025', status: 'Paid', transactionId: 'TXN-99102' },
+        { purpose: 'Term 2 Tuition Fee', amount: 3500, date: '-', status: 'Due' },
       ],
     });
 
-    // 8. Create Complaints matching screenshot
+    // 8. Create Requests / Leave Applications
     await Complaint.create([
       {
-        ticketId: '#CMP1604',
+        ticketId: '#REQ-104',
         student: student._id,
-        category: 'Attendance Issue',
-        title: 'Attendance not updated',
-        description: 'My last two classes were marked absent, but I was present in the class. Please check and update my attendance.',
+        category: 'Leave Application',
+        title: 'Medical Leave for 2 days',
+        description: 'Absent on Monday & Tuesday due to viral fever. Doctor prescription attached.',
         priority: 'Medium',
         status: 'Under Review',
       },
       {
-        ticketId: '#CMP1307',
+        ticketId: '#REQ-089',
         student: student._id,
-        category: 'Timetable Issue',
-        title: 'Class room change request',
-        description: 'Room 204 projector was not functional during DBMS class.',
+        category: 'Transport / Bus',
+        title: 'Bus Route 7 Stop Query',
+        description: 'Requesting temporary stop change to City Center Gate 2 during road construction.',
         priority: 'Low',
         status: 'Resolved',
         resolvedAt: new Date(),
-        adminResponse: 'Projector has been serviced by IT staff.',
+        adminResponse: 'Approved by Transport Office.',
       },
       {
-        ticketId: '#CMP0983',
+        ticketId: '#REQ-067',
         student: student._id,
-        category: 'Fee Issue',
-        title: 'Fee payment receipt not downloaded',
-        description: 'Semester 5 receipt was missing the official stamp.',
-        priority: 'High',
+        category: 'Fee Receipt',
+        title: 'Term 1 Fee Receipt Request',
+        description: 'Need duplicate fee receipt copy for parent records.',
+        priority: 'Medium',
         status: 'Resolved',
         resolvedAt: new Date(),
-        adminResponse: 'Signed receipt updated and available in Due Amount section.',
+        adminResponse: 'Signed receipt updated and available in School Fees section.',
       },
     ]);
 
-    // 9. Create College Notices
+    // 9. Create School Notices
     await Notice.create([
       {
-        title: 'Mid-Semester Examination Schedule Announced',
+        title: 'Term 2 Final Examination Schedule Announced',
         category: 'Examination',
-        content: 'The 6th Semester Mid-Term Examinations will commence from 18th May 2026. Students are requested to check the schedule tab.',
+        content: 'The Class 10 Term 2 Examinations will commence from 16th Feb 2026. Students are requested to check the schedule tab.',
         isImportant: true,
       },
       {
-        title: 'Campus Placement Drive - Tech Mahindra & Infosys',
+        title: 'Monthly Parent-Teacher Meeting (PTM) Notice',
         category: 'Events',
-        content: 'Final Year B.Tech students are eligible for the upcoming campus recruitment drive next week.',
+        content: 'Monthly PTM for Class 10 is scheduled this Saturday at 10:00 AM in respective classrooms.',
         isImportant: true,
       },
       {
-        title: 'Submission of Final Year Project Synopses',
+        title: 'Science & Chemistry Practical Record Submission',
         category: 'Academic',
-        content: 'All project groups must submit their initial synopsis signed by their respective proctor before Friday.',
+        content: 'All Class 10 students must submit their signed Science & Chemistry lab practical notebooks before Friday.',
         isImportant: false,
       },
     ]);
@@ -227,9 +230,9 @@ const seedAll = async () => {
     console.log('✅ Demo Data Seeded Successfully!');
     console.log('----------------------------------------------------');
     console.log('Credentials:');
-    console.log('Student Login:  student@campus.edu  / password123');
-    console.log('Faculty Login:  faculty@campus.edu  / password123');
-    console.log('Admin Login:    admin@campus.edu    / password123');
+    console.log('Student Login:  18 / student@schoolerp.edu / password123');
+    console.log('Teacher Login:  teacher@schoolerp.edu / password123');
+    console.log('Admin Login:    admin@schoolerp.edu   / password123');
     console.log('----------------------------------------------------');
     process.exit(0);
   } catch (error) {
