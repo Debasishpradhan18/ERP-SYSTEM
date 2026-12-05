@@ -27,12 +27,8 @@ export const AuthProvider = ({ children }) => {
     try {
       const parsed = JSON.parse(savedUser);
       parsed.role = normalizeRole(parsed.role);
-      const userKey = parsed.email || parsed.rollNumber || parsed.id || 'user';
-      const persistentAvatar =
-        localStorage.getItem(`campus_erp_avatar_${userKey}`) ||
-        localStorage.getItem('campus_erp_saved_avatar');
-      if (persistentAvatar) {
-        parsed.avatar = persistentAvatar;
+      if (typeof parsed.avatar === 'string' && parsed.avatar.includes('images.unsplash.com')) {
+        parsed.avatar = '';
       }
       return parsed;
     } catch {
@@ -69,14 +65,9 @@ export const AuthProvider = ({ children }) => {
           const verifiedUser = {
             ...res.data.user,
             role: normalizeRole(res.data.user.role),
+            avatar: res.data.user.avatar || '',
           };
-          const userKey = verifiedUser.email || verifiedUser.rollNumber || verifiedUser.id || 'user';
-          const persistentAvatar =
-            localStorage.getItem(`campus_erp_avatar_${userKey}`) ||
-            localStorage.getItem('campus_erp_saved_avatar');
-          if (persistentAvatar && (!verifiedUser.avatar || verifiedUser.avatar.includes('photo-1534528741775-53994a69daeb'))) {
-            verifiedUser.avatar = persistentAvatar;
-          }
+          localStorage.removeItem('campus_erp_saved_avatar');
           setUser(verifiedUser);
           localStorage.setItem('campus_erp_user', JSON.stringify(verifiedUser));
         } else if (isMounted) {
@@ -122,18 +113,9 @@ export const AuthProvider = ({ children }) => {
         const returnedUser = {
           ...response.data.user,
           role: normalizeRole(response.data.user.role),
+          avatar: response.data.user.avatar || '',
         };
-        const userKey = returnedUser.email || returnedUser.rollNumber || returnedUser.id || 'user';
-        const persistentAvatar =
-          localStorage.getItem(`campus_erp_avatar_${userKey}`) ||
-          localStorage.getItem('campus_erp_saved_avatar');
-
-        if (persistentAvatar && (!returnedUser.avatar || returnedUser.avatar.includes('photo-1534528741775-53994a69daeb'))) {
-          returnedUser.avatar = persistentAvatar;
-        } else if (returnedUser.avatar && !returnedUser.avatar.includes('photo-1534528741775-53994a69daeb')) {
-          localStorage.setItem('campus_erp_saved_avatar', returnedUser.avatar);
-          localStorage.setItem(`campus_erp_avatar_${userKey}`, returnedUser.avatar);
-        }
+        localStorage.removeItem('campus_erp_saved_avatar');
 
         localStorage.setItem('campus_erp_token', response.data.token);
         localStorage.setItem('campus_erp_user', JSON.stringify(returnedUser));

@@ -1,33 +1,72 @@
-import React, { useState } from 'react';
-import { GraduationCap, QrCode, Download, Printer, ShieldCheck, X, Sparkles, RotateCw } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { GraduationCap, QrCode, Download, Printer, ShieldCheck, X, RotateCw } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { mockStudentData } from '../../services/api';
+import api from '../../services/api';
 import toast from 'react-hot-toast';
 
-const StudentIDCardModal = ({ isOpen, onClose }) => {
+const getInitials = (name) =>
+  (name || 'S')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+
+const StudentIDCardModal = ({ isOpen, onClose, student: studentProp = null }) => {
   const { user } = useAuth();
-  const profile = user?.profile || {};
-  const student = {
-    ...mockStudentData.student,
-    ...profile,
-    name: user?.name || mockStudentData.student.name,
-    rollNumber: user?.rollNumber || profile.rollNumber || mockStudentData.student.rollNumber,
-    admissionNumber: user?.admissionNumber || profile.registrationNumber || mockStudentData.student.admissionNumber,
-    department: user?.department || profile.department || mockStudentData.student.department,
-  };
+  const [fetchedStudent, setFetchedStudent] = useState(null);
+  const [loading, setLoading] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen || studentProp) return;
+    let active = true;
+
+    const loadStudent = async () => {
+      setLoading(true);
+      try {
+        const res = await api.get('/student/dashboard');
+        if (active && res.data?.success && res.data.data?.student) {
+          setFetchedStudent(res.data.data.student);
+        }
+      } catch {
+        // Fallback smoothly to user.profile already stored in AuthContext
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    loadStudent();
+    return () => {
+      active = false;
+    };
+  }, [isOpen, studentProp]);
+
   if (!isOpen) return null;
+
+  const profile = user?.profile || {};
+  const source = studentProp || fetchedStudent || {};
+
+  const student = {
+    name: source.name || user?.name || 'Student',
+    avatar: user?.avatar !== undefined ? user.avatar : (source.avatar || ''),
+    rollNumber: source.rollNumber || user?.rollNumber || profile.rollNumber || 'N/A',
+    admissionNumber: source.admissionNumber || user?.admissionNumber || profile.registrationNumber || 'N/A',
+    department: source.department || user?.department || profile.department || 'Class 10',
+    batch: source.batch || user?.batch || profile.batch || 'Academic Year 2025-26',
+    bloodGroup: source.bloodGroup || profile.bloodGroup || 'O+',
+    busRoute: source.busRoute || profile.busRoute || 'School Transport',
+    parentPhone: source.parentPhone || profile.parentPhone || user?.phoneNumber || 'Not listed',
+  };
 
   const handlePrint = () => {
     window.print();
   };
 
   const handleDownload = () => {
-    toast.success('Downloading Digital Student ID Card...');
+    toast.success(`Opening print/PDF view for ${student.name}'s ID Card...`);
+    window.print();
   };
-
-  const studentAvatar = user?.avatar || student.avatar;
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
@@ -35,12 +74,12 @@ const StudentIDCardModal = ({ isOpen, onClose }) => {
         {/* Controls Bar */}
         <div className="w-full flex items-center justify-between pb-3 text-white">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#079BB5]" />
+            <ShieldCheck className="w-5 h-5 text-cyan-400" />
             <span className="text-sm font-bold">Official Virtual ID Card</span>
           </div>
           <button
             onClick={onClose}
-            className="p-1 text-gray-400 hover:text-white rounded-lg transition"
+            className="p-1 text-slate-400 hover:text-white rounded-lg transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -56,7 +95,12 @@ const StudentIDCardModal = ({ isOpen, onClose }) => {
             <GraduationCap className="w-64 h-64 text-white" />
           </div>
 
-          {!isFlipped ? (
+          {loading ? (
+            <div className="py-16 flex flex-col items-center justify-center gap-3">
+              <div className="w-8 h-8 rounded-full border-4 border-white/10 border-t-cyan-400 animate-spin" />
+              <p className="text-xs text-slate-400">Loading ID card...</p>
+            </div>
+          ) : !isFlipped ? (
             /* FRONT SIDE OF ID CARD */
             <div className="space-y-4">
               {/* Header */}
@@ -77,19 +121,25 @@ const StudentIDCardModal = ({ isOpen, onClose }) => {
 
               {/* Student Photo */}
               <div className="relative inline-block mx-auto">
-                <img
-                  src={studentAvatar}
-                  alt={user?.name || student.name}
-                  className="w-24 h-24 rounded-2xl object-cover ring-4 ring-cyan-400/50 shadow-xl mx-auto"
-                />
+                {student.avatar ? (
+                  <img
+                    src={student.avatar}
+                    alt={student.name}
+                    className="w-24 h-24 rounded-2xl object-cover ring-4 ring-cyan-400/50 shadow-xl mx-auto"
+                  />
+                ) : (
+                  <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-cyan-500/20 via-blue-500/15 to-purple-500/20 border border-cyan-400/35 ring-4 ring-cyan-400/25 shadow-xl mx-auto flex items-center justify-center text-cyan-200 text-2xl font-black">
+                    {getInitials(student.name)}
+                  </div>
+                )}
                 <span className="absolute bottom-0 right-0 p-1.5 bg-emerald-500 rounded-full ring-2 ring-[#0B0E17]" />
               </div>
 
               {/* Student Name & Roll Number */}
               <div>
-                <h2 className="text-lg font-black text-white tracking-tight">{user?.name || student.name}</h2>
+                <h2 className="text-lg font-black text-white tracking-tight">{student.name}</h2>
                 <p className="text-xs font-mono font-bold text-cyan-300 mt-0.5">
-                  Roll No: {student.rollNumber} &bull; Admission No: {student.admissionNumber}
+                  Roll No: {student.rollNumber} &bull; {student.admissionNumber}
                 </p>
                 <p className="text-xs text-slate-300 font-medium mt-0.5">{student.department}</p>
               </div>
@@ -102,15 +152,15 @@ const StudentIDCardModal = ({ isOpen, onClose }) => {
                 </div>
                 <div>
                   <span className="text-slate-400 block text-[9px] uppercase font-semibold">Blood Group</span>
-                  <span className="font-bold text-rose-400">O+ (Positive)</span>
+                  <span className="font-bold text-rose-400">{student.bloodGroup}</span>
                 </div>
                 <div>
                   <span className="text-slate-400 block text-[9px] uppercase font-semibold">Bus Route</span>
-                  <span className="font-bold text-white">Route No. 7</span>
+                  <span className="font-bold text-white truncate block">{student.busRoute}</span>
                 </div>
                 <div>
                   <span className="text-slate-400 block text-[9px] uppercase font-semibold">Parent Contact</span>
-                  <span className="font-bold text-emerald-300">+91 98765 43210</span>
+                  <span className="font-bold text-emerald-300">{student.parentPhone}</span>
                 </div>
               </div>
 

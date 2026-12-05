@@ -1,50 +1,101 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
-  User,
   Phone,
   Mail,
-  Building,
-  MapPin,
-  Award,
-  BookOpen,
-  Calendar,
   ShieldCheck,
   Camera,
-  Upload,
   Check,
   X,
-  Sparkles,
   CreditCard,
+  AlertCircle,
+  RefreshCw,
+  Trash2,
+  User as UserIcon,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { mockStudentData } from '../../services/api';
+import api from '../../services/api';
 import StudentIDCardModal from '../../components/common/StudentIDCardModal';
 import toast from 'react-hot-toast';
 
+const getInitials = (name) =>
+  (name || 'S')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+
+const buildStudentFromUser = (userObj) => {
+  if (!userObj) return null;
+  const profile = userObj.profile || {};
+  return {
+    name: userObj.name || '',
+    email: userObj.email || '',
+    avatar: userObj.avatar || '',
+    rollNumber: userObj.rollNumber || profile.rollNumber || '',
+    admissionNumber: userObj.admissionNumber || profile.registrationNumber || '',
+    department: userObj.department || profile.department || '',
+    batch: userObj.batch || profile.batch || '',
+    course: profile.course || '',
+    currentSemester: profile.currentSemester || '',
+    bloodGroup: profile.bloodGroup || 'O+',
+    parentName: profile.parentName || '',
+    parentPhone: profile.parentPhone || '',
+    busRoute: profile.busRoute || '',
+    proctor: {
+      name: profile.proctorName || profile.proctor?.name || '',
+      department: profile.proctorDepartment || profile.proctor?.department || '',
+      phone: profile.proctorPhone || profile.proctor?.phone || '',
+      email: profile.proctorEmail || profile.proctor?.email || '',
+      cabin: profile.proctorCabin || profile.proctor?.cabin || '',
+    },
+  };
+};
+
 const StudentProfile = () => {
   const { user, setUser } = useAuth();
-  const student = mockStudentData.student;
   const fileInputRef = useRef(null);
+
+  const [student, setStudent] = useState(() => buildStudentFromUser(user));
+  const [loadingProfile, setLoadingProfile] = useState(true);
+  const [profileError, setProfileError] = useState('');
 
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewImage, setPreviewImage] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
   const [showIdCardModal, setShowIdCardModal] = useState(false);
 
-  // Preset avatar choices for quick 1-click selection
-  const avatarPresets = [
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
-    'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=250&q=80',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80',
-    'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=250&q=80',
-    'https://images.unsplash.com/photo-1501196354995-cbb51c65aaea?auto=format&fit=crop&w=250&q=80',
-  ];
+  const fetchProfile = useCallback(async () => {
+    setLoadingProfile(true);
+    setProfileError('');
+    try {
+      const res = await api.get('/student/dashboard');
+      if (res.data?.success && res.data.data?.student) {
+        setStudent(res.data.data.student);
+      } else {
+        setProfileError('Unable to load student profile details.');
+      }
+    } catch (err) {
+      const message = err.response?.data?.message || 'Failed to load student profile';
+      setProfileError(message);
+      if (!student && user) {
+        setStudent(buildStudentFromUser(user));
+      }
+    } finally {
+      setLoadingProfile(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    fetchProfile();
+  }, [fetchProfile]);
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
       if (!file.type.startsWith('image/')) {
-        toast.error('Please upload an image file (PNG, JPG, or WEBP)');
+        toast.error('Please upload an image file (PNG, JPG, WEBP, or GIF)');
         return;
       }
       setSelectedFile(file);
@@ -57,91 +108,121 @@ const StudentProfile = () => {
   };
 
   const handleSavePicture = async () => {
-    if (!previewImage && !selectedFile) return;
+    if (!selectedFile && !previewImage) return;
     setIsUploading(true);
 
     try {
-      let finalAvatarUrl = previewImage;
+      let finalAvatarUrl = '';
 
-      // 1. Try uploading the file to the backend
       if (selectedFile) {
         const formData = new FormData();
         formData.append('avatar', selectedFile);
-
-        try {
-          const res = await api.post('/auth/avatar', formData, {
-            headers: { 'Content-Type': 'multipart/form-data' },
-          });
-          if (res.data?.success && res.data?.avatar) {
-            finalAvatarUrl = res.data.avatar;
-          }
-        } catch (apiErr) {
-          console.warn('Multer upload fallback, trying JSON payload:', apiErr.message);
-          try {
-            const resJson = await api.post('/auth/avatar', { avatar: previewImage });
-            if (resJson.data?.success && resJson.data?.avatar) {
-              finalAvatarUrl = resJson.data.avatar;
-            }
-          } catch (jsonErr) { }
+        const res = await api.post('/auth/avatar', formData);
+        if (res.data?.success && res.data?.avatar) {
+          finalAvatarUrl = res.data.avatar;
         }
       } else if (previewImage) {
-        try {
-          const resJson = await api.post('/auth/avatar', { avatar: previewImage });
-          if (resJson.data?.success && resJson.data?.avatar) {
-            finalAvatarUrl = resJson.data.avatar;
-          }
-        } catch (jsonErr) { }
+        const resJson = await api.post('/auth/avatar', { avatar: previewImage });
+        if (resJson.data?.success && resJson.data?.avatar) {
+          finalAvatarUrl = resJson.data.avatar;
+        }
       }
 
-      // 2. Update React Auth Context
+      if (!finalAvatarUrl) {
+        throw new Error('Server did not return a saved photo path');
+      }
+
       const updatedUser = { ...user, avatar: finalAvatarUrl };
       setUser(updatedUser);
-
-      // 3. Update active session in localStorage
+      setStudent((prev) => (prev ? { ...prev, avatar: finalAvatarUrl } : prev));
       localStorage.setItem('campus_erp_user', JSON.stringify(updatedUser));
-
-      // 4. Save to persistent permanent storage (survives logout & re-login tomorrow)
-      const userKey = user?.email || user?.rollNumber || user?.id || 'student';
-      localStorage.setItem(`campus_erp_avatar_${userKey}`, finalAvatarUrl);
-      localStorage.setItem('campus_erp_saved_avatar', finalAvatarUrl);
+      localStorage.removeItem('campus_erp_saved_avatar');
 
       toast.success('Profile picture saved permanently!');
       setPreviewImage(null);
       setSelectedFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
     } catch (err) {
-      toast.error('Failed to update picture');
+      toast.error(err.response?.data?.message || err.message || 'Failed to update profile picture');
     } finally {
       setIsUploading(false);
     }
   };
 
-  const handleSelectPreset = async (url) => {
-    const updatedUser = { ...user, avatar: url };
-    setUser(updatedUser);
-    localStorage.setItem('campus_erp_user', JSON.stringify(updatedUser));
-    const userKey = user?.email || user?.rollNumber || user?.id || 'student';
-    localStorage.setItem(`campus_erp_avatar_${userKey}`, url);
-    localStorage.setItem('campus_erp_saved_avatar', url);
-    setPreviewImage(null);
-    setSelectedFile(null);
-
+  const handleDeletePicture = async () => {
+    setIsRemoving(true);
     try {
-      await api.post('/auth/avatar', { avatar: url });
-    } catch (e) {
-      console.warn('Preset save note:', e.message);
-    }
+      await api.delete('/auth/avatar');
+      const updatedUser = { ...user, avatar: '' };
+      setUser(updatedUser);
+      setStudent((prev) => (prev ? { ...prev, avatar: '' } : prev));
+      localStorage.setItem('campus_erp_user', JSON.stringify(updatedUser));
+      localStorage.removeItem('campus_erp_saved_avatar');
+      const userKey = user?.email || user?.rollNumber || user?.id;
+      if (userKey) localStorage.removeItem(`campus_erp_avatar_${userKey}`);
 
-    toast.success('Profile avatar updated!');
+      setPreviewImage(null);
+      setSelectedFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      toast.success('Profile picture removed!');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to remove profile picture');
+    } finally {
+      setIsRemoving(false);
+    }
   };
 
-  const currentAvatar =
-    previewImage ||
-    user?.avatar ||
-    localStorage.getItem('campus_erp_saved_avatar') ||
-    student.avatar;
+  const savedAvatar = user?.avatar ?? student?.avatar ?? '';
+  const currentAvatar = previewImage || savedAvatar;
+
+  if (loadingProfile && !student) {
+    return (
+      <div className="glass-panel rounded-3xl p-10 flex flex-col items-center justify-center gap-3 text-slate-300">
+        <div className="w-9 h-9 rounded-full border-4 border-white/10 border-t-cyan-400 animate-spin" />
+        <p className="text-xs uppercase tracking-wider text-slate-400">Loading student profile...</p>
+      </div>
+    );
+  }
+
+  if (profileError && !student) {
+    return (
+      <div className="glass-panel rounded-3xl p-8 text-center space-y-4">
+        <div className="inline-flex p-3 rounded-2xl bg-rose-500/15 border border-rose-400/30 text-rose-300">
+          <AlertCircle className="w-6 h-6" />
+        </div>
+        <div>
+          <h2 className="text-lg font-bold text-white">Unable to Load Profile</h2>
+          <p className="text-xs text-slate-400 mt-1">{profileError}</p>
+        </div>
+        <button
+          onClick={fetchProfile}
+          className="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-2"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          <span>Retry</span>
+        </button>
+      </div>
+    );
+  }
+
+  const displayName = student?.name || user?.name || 'Student';
+  const displayBatch = student?.batch || user?.batch || 'Academic Year 2025-26';
+  const displayDepartment = student?.department || user?.department || 'Not assigned';
+  const displayRoll = student?.rollNumber || user?.rollNumber || 'N/A';
+  const displayAdmission = student?.admissionNumber || user?.admissionNumber || 'N/A';
+  const proctor = student?.proctor || {};
 
   return (
     <div className="space-y-6">
+      {profileError && (
+        <div className="glass-card-inner border-amber-400/30 bg-amber-500/10 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs text-amber-200">
+          <span>Showing cached profile details ({profileError}).</span>
+          <button onClick={fetchProfile} className="text-cyan-300 font-semibold hover:underline shrink-0">
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* Title Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -154,7 +235,7 @@ const StudentProfile = () => {
           className="px-4 py-2.5 bg-gradient-to-r from-cyan-500 via-blue-500 to-emerald-500 hover:brightness-110 text-white rounded-xl text-xs font-bold transition shadow-[0_8px_22px_-4px_rgba(6,182,212,0.5)] flex items-center gap-2 self-start sm:self-auto"
         >
           <CreditCard className="w-4 h-4" />
-          <span>View Digital ID Card 🪪</span>
+          <span>View School ID Card 🪪</span>
         </button>
       </div>
 
@@ -162,17 +243,29 @@ const StudentProfile = () => {
         {/* Profile Card with Photo Uploader */}
         <div className="glass-panel rounded-3xl p-6 flex flex-col items-center text-center">
           {/* Avatar with Camera Overlay */}
-          <div className="relative group cursor-pointer" onClick={() => fileInputRef.current.click()}>
-            <img
-              src={currentAvatar}
-              alt={user?.name || student.name}
-              className="w-32 h-32 rounded-full object-cover ring-4 ring-cyan-400/50 shadow-[0_0_25px_rgba(6,182,212,0.3)] transition duration-300 group-hover:brightness-75"
-            />
+          <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+            {currentAvatar ? (
+              <img
+                src={currentAvatar}
+                alt={displayName}
+                className="w-32 h-32 rounded-full object-cover ring-4 ring-cyan-400/50 shadow-[0_0_25px_rgba(6,182,212,0.3)] transition duration-300 group-hover:brightness-75"
+              />
+            ) : (
+              <div className="w-32 h-32 rounded-full bg-gradient-to-br from-cyan-500/20 via-blue-500/15 to-purple-500/20 border border-cyan-400/35 ring-4 ring-cyan-400/20 shadow-[0_0_25px_rgba(6,182,212,0.18)] flex flex-col items-center justify-center text-cyan-200 transition duration-300 group-hover:brightness-75">
+                {displayName ? (
+                  <span className="text-3xl font-black tracking-tight">{getInitials(displayName)}</span>
+                ) : (
+                  <UserIcon className="w-12 h-12 text-cyan-300" />
+                )}
+              </div>
+            )}
 
             {/* Camera Hover Overlay */}
             <div className="absolute inset-0 rounded-full bg-black/55 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white transition-opacity duration-200 backdrop-blur-xs">
               <Camera className="w-7 h-7 text-cyan-400" />
-              <span className="text-[11px] font-semibold mt-1">Change Photo</span>
+              <span className="text-[11px] font-semibold mt-1">
+                {currentAvatar ? 'Change Photo' : 'Upload Photo'}
+              </span>
             </div>
 
             {/* Active Status Dot */}
@@ -188,84 +281,88 @@ const StudentProfile = () => {
             />
           </div>
 
-          {/* Action buttons if image is being previewed */}
-          {previewImage && (
+          {/* Action buttons if image is being previewed or saved */}
+          {previewImage ? (
             <div className="mt-4 flex items-center gap-2">
               <button
                 onClick={handleSavePicture}
                 disabled={isUploading}
-                className="px-3.5 py-1.5 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-md transition"
+                className="px-3.5 py-1.5 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 disabled:opacity-60 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-md transition"
               >
                 <Check className="w-3.5 h-3.5" />
-                <span>Save Photo</span>
+                <span>{isUploading ? 'Saving...' : 'Save Photo'}</span>
               </button>
               <button
                 onClick={() => {
                   setPreviewImage(null);
                   setSelectedFile(null);
+                  if (fileInputRef.current) fileInputRef.current.value = '';
                 }}
-                className="px-3 py-1.5 glass-card-inner hover:bg-white/[0.1] text-slate-300 text-xs font-medium rounded-lg flex items-center gap-1 transition"
+                disabled={isUploading}
+                className="px-3 py-1.5 glass-card-inner hover:bg-white/[0.1] text-slate-300 text-xs font-medium rounded-lg flex items-center gap-1 transition disabled:opacity-50"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Cancel</span>
               </button>
             </div>
+          ) : (
+            <div className="mt-4 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="px-3.5 py-1.5 glass-card-inner hover:bg-white/[0.1] text-cyan-300 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>{savedAvatar ? 'Change Photo' : 'Choose Photo'}</span>
+              </button>
+              {savedAvatar && (
+                <button
+                  type="button"
+                  onClick={handleDeletePicture}
+                  disabled={isRemoving}
+                  className="px-3 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition disabled:opacity-50"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{isRemoving ? 'Removing...' : 'Remove'}</span>
+                </button>
+              )}
+            </div>
           )}
 
-          {/* Preset Avatar Selection */}
-          <div className="w-full mt-4 pt-4 border-t border-white/[0.08]">
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
-              Or Choose Preset Avatar
-            </p>
-            <div className="flex justify-center gap-2">
-              {avatarPresets.map((presetUrl, idx) => (
-                <img
-                  key={idx}
-                  src={presetUrl}
-                  alt={`Preset ${idx + 1}`}
-                  onClick={() => handleSelectPreset(presetUrl)}
-                  className={`w-9 h-9 rounded-full object-cover cursor-pointer border-2 transition hover:scale-110 ${
-                    user?.avatar === presetUrl ? 'border-cyan-400 ring-2 ring-cyan-400/40' : 'border-transparent'
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-
-          <h2 className="text-xl font-bold text-white mt-5">{user?.name || student.name}</h2>
-          <p className="text-xs text-cyan-300 font-semibold mt-0.5">{student.batch}</p>
-          <p className="text-xs text-slate-400">{student.department}</p>
+          <h2 className="text-xl font-bold text-white mt-5">{displayName}</h2>
+          <p className="text-xs text-cyan-300 font-semibold mt-0.5">{displayBatch}</p>
+          <p className="text-xs text-slate-400">{displayDepartment}</p>
 
           <div className="w-full mt-6 pt-6 border-t border-white/[0.08] space-y-3 text-left text-sm">
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-2">
               <span className="text-slate-400 text-xs">Roll Number:</span>
-              <span className="font-semibold text-white text-xs">{student.rollNumber || '18'}</span>
+              <span className="font-semibold text-white text-xs">{displayRoll}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-2">
               <span className="text-slate-400 text-xs">Admission No:</span>
-              <span className="font-semibold text-white text-xs">{student.admissionNumber || 'SCH-2022-10A-018'}</span>
+              <span className="font-semibold text-white text-xs">{displayAdmission}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-2">
               <span className="text-slate-400 text-xs">Class & Section:</span>
-              <span className="font-semibold text-white text-xs">Class 10 - Section A</span>
+              <span className="font-semibold text-white text-xs">{displayDepartment}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400 text-xs">Academic Year:</span>
-              <span className="font-semibold text-white text-xs">2025 – 2026</span>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-400 text-xs">Email:</span>
+              <span className="font-semibold text-white text-xs truncate max-w-[170px]">{student?.email || user?.email || 'N/A'}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-2">
               <span className="text-slate-400 text-xs">Blood Group:</span>
-              <span className="font-semibold text-white text-xs">{student.bloodGroup || 'O+'}</span>
+              <span className="font-semibold text-white text-xs">{student?.bloodGroup || 'O+'}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-2">
               <span className="text-slate-400 text-xs">Parent / Guardian:</span>
-              <span className="font-semibold text-white text-xs">{student.parentName || 'Mr. Ashok Pradhan'}</span>
+              <span className="font-semibold text-white text-xs">{student?.parentName || 'Parent / Guardian'}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-2">
               <span className="text-slate-400 text-xs">Bus / Transport:</span>
-              <span className="font-semibold text-white text-xs">{student.busRoute || 'Route 7 (City Center)'}</span>
+              <span className="font-semibold text-white text-xs">{student?.busRoute || 'School Transport'}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-2">
               <span className="text-slate-400 text-xs">Enrollment Status:</span>
               <span className="font-semibold text-emerald-300 text-xs">Active Regular</span>
             </div>
@@ -287,31 +384,30 @@ const StudentProfile = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-4 rounded-2xl glass-card-inner space-y-1">
               <p className="text-xs text-slate-400 font-semibold uppercase">Class Teacher</p>
-              <p className="text-base font-bold text-white">{student.proctor.name}</p>
-              <p className="text-xs text-cyan-300">Senior Science Teacher</p>
+              <p className="text-base font-bold text-white">{proctor.name || 'Assigned Class Teacher'}</p>
+              <p className="text-xs text-cyan-300">{proctor.department || 'Secondary Wing'}</p>
             </div>
 
             <div className="p-4 rounded-2xl glass-card-inner space-y-1">
               <p className="text-xs text-slate-400 font-semibold uppercase">School Wing</p>
-              <p className="text-base font-bold text-white">Secondary Wing (Classes 9 & 10)</p>
-              <p className="text-xs text-slate-400">CBSE Curriculum</p>
+              <p className="text-base font-bold text-white">{student?.course || 'Secondary School (CBSE)'}</p>
+              <p className="text-xs text-slate-400">{displayDepartment}</p>
             </div>
-          </div>
 
             <div className="p-4 rounded-2xl glass-card-inner space-y-1">
               <p className="text-xs text-slate-400 font-semibold uppercase">Contact Phone</p>
               <p className="text-base font-bold text-emerald-300 flex items-center gap-2">
-                <Phone className="w-4 h-4" /> {student.proctor.phone}
+                <Phone className="w-4 h-4" /> {proctor.phone || 'Not available'}
               </p>
               <p className="text-xs text-slate-400">Calling Hours: 02:00 PM - 04:00 PM</p>
             </div>
 
             <div className="p-4 rounded-2xl glass-card-inner space-y-1">
               <p className="text-xs text-slate-400 font-semibold uppercase">Teacher Email</p>
-              <p className="text-base font-bold text-cyan-300 flex items-center gap-2">
-                <Mail className="w-4 h-4" /> {student.proctor.email}
+              <p className="text-base font-bold text-cyan-300 flex items-center gap-2 break-all">
+                <Mail className="w-4 h-4 shrink-0" /> {proctor.email || 'Not available'}
               </p>
-              <p className="text-xs text-slate-400">{student.proctor.cabin}</p>
+              <p className="text-xs text-slate-400">{proctor.cabin || 'Main Academic Block'}</p>
             </div>
           </div>
 
@@ -325,9 +421,10 @@ const StudentProfile = () => {
       <StudentIDCardModal
         isOpen={showIdCardModal}
         onClose={() => setShowIdCardModal(false)}
+        student={student}
       />
     </div>
-  );
+      );
 };
 
-export default StudentProfile;
+      export default StudentProfile;

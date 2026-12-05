@@ -6,7 +6,7 @@
       "email": "student@schoolerp.edu",
       "password": "$2a$10$YtAklqiN8RAOgWVj2IQE1efc4NCXlPcL9IWRbEIZOWqfmng1WR.Ae",
       "role": "student",
-      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80",
+      "avatar": "/uploads/avatar-1796484117446-30623623.png",
       "phoneNumber": "+91 91234 56789",
       "isActive": true
     },
@@ -16,7 +16,7 @@
       "email": "rohan@schoolerp.edu",
       "password": "$2a$10$YtAklqiN8RAOgWVj2IQE1efc4NCXlPcL9IWRbEIZOWqfmng1WR.Ae",
       "role": "student",
-      "avatar": "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=250&q=80",
+      "avatar": "",
       "phoneNumber": "+91 91234 56700",
       "isActive": true
     },
@@ -26,7 +26,7 @@
       "email": "teacher@schoolerp.edu",
       "password": "$2a$10$YtAklqiN8RAOgWVj2IQE1efc4NCXlPcL9IWRbEIZOWqfmng1WR.Ae",
       "role": "teacher",
-      "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=250&q=80",
+      "avatar": "",
       "phoneNumber": "+91 98765 43210",
       "isActive": true
     },
@@ -36,7 +36,7 @@
       "email": "admin@schoolerp.edu",
       "password": "$2a$10$YtAklqiN8RAOgWVj2IQE1efc4NCXlPcL9IWRbEIZOWqfmng1WR.Ae",
       "role": "admin",
-      "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80",
+      "avatar": "",
       "phoneNumber": "+91 90000 11111",
       "isActive": true
     },
@@ -46,7 +46,7 @@
       "email": "subham@schoolerp.edu",
       "password": "$2a$10$YtAklqiN8RAOgWVj2IQE1efc4NCXlPcL9IWRbEIZOWqfmng1WR.Ae",
       "role": "student",
-      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80",
+      "avatar": "",
       "phoneNumber": "+91 91234 56711",
       "isActive": true
     },
@@ -56,7 +56,7 @@
       "email": "ananya@schoolerp.edu",
       "password": "$2a$10$YtAklqiN8RAOgWVj2IQE1efc4NCXlPcL9IWRbEIZOWqfmng1WR.Ae",
       "role": "student",
-      "avatar": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=250&q=80",
+      "avatar": "",
       "phoneNumber": "+91 91234 56712",
       "isActive": true
     },
@@ -66,7 +66,7 @@
       "email": "priyanshu@schoolerp.edu",
       "password": "$2a$10$YtAklqiN8RAOgWVj2IQE1efc4NCXlPcL9IWRbEIZOWqfmng1WR.Ae",
       "role": "student",
-      "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80",
+      "avatar": "",
       "phoneNumber": "+91 91234 56713",
       "isActive": true
     },
@@ -76,7 +76,7 @@
       "email": "smaranika@schoolerp.edu",
       "password": "$2a$10$YtAklqiN8RAOgWVj2IQE1efc4NCXlPcL9IWRbEIZOWqfmng1WR.Ae",
       "role": "student",
-      "avatar": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=250&q=80",
+      "avatar": "",
       "phoneNumber": "+91 91234 56714",
       "isActive": true
     },
@@ -86,7 +86,7 @@
       "email": "biswajit@schoolerp.edu",
       "password": "$2a$10$YtAklqiN8RAOgWVj2IQE1efc4NCXlPcL9IWRbEIZOWqfmng1WR.Ae",
       "role": "student",
-      "avatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=250&q=80",
+      "avatar": "",
       "phoneNumber": "+91 91234 56715",
       "isActive": true
     },
@@ -96,7 +96,7 @@
       "email": "ipsita@schoolerp.edu",
       "password": "$2a$10$YtAklqiN8RAOgWVj2IQE1efc4NCXlPcL9IWRbEIZOWqfmng1WR.Ae",
       "role": "student",
-      "avatar": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=250&q=80",
+      "avatar": "",
       "phoneNumber": "+91 91234 56716",
       "isActive": true
     }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   CalendarCheck,
   CheckCircle2,
@@ -12,50 +12,110 @@ import {
   TrendingUp,
   ShieldCheck,
   Info,
+  RefreshCw,
+  AlertCircle,
 } from 'lucide-react';
-import api, { mockAttendanceData } from '../../services/api';
+import api from '../../services/api';
 import toast from 'react-hot-toast';
 
+const EMPTY_ATTENDANCE = {
+  summary: {
+    totalClasses: 0,
+    presentClasses: 0,
+    absentClasses: 0,
+    overallPercentage: '0.00%',
+  },
+  records: [],
+};
+
+const FALLBACK_SUBJECTS = ['Mathematics', 'Science', 'Chemistry', 'General Knowledge (GK)', 'Odia'];
+
 const AttendanceDetails = () => {
-  const [data, setData] = useState(mockAttendanceData);
+  const [data, setData] = useState(EMPTY_ATTENDANCE);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [filterType, setFilterType] = useState('All');
   const [showCorrectionModal, setShowCorrectionModal] = useState(false);
   const [correctionSubject, setCorrectionSubject] = useState('Mathematics');
   const [correctionDate, setCorrectionDate] = useState('');
   const [correctionReason, setCorrectionReason] = useState('');
+  const [submittingCorrection, setSubmittingCorrection] = useState(false);
 
   // Attendance Simulator State
-  const [selectedSubjectCalc, setSelectedSubjectCalc] = useState('General Knowledge (GK)');
+  const [selectedSubjectCalc, setSelectedSubjectCalc] = useState('');
   const [hypotheticalClasses, setHypotheticalClasses] = useState(3);
   const [hypotheticalStatus, setHypotheticalStatus] = useState('attend'); // 'attend' or 'miss'
 
-  useEffect(() => {
-    const fetchAttendance = async () => {
-      try {
-        const res = await api.get('/student/attendance');
-        if (res.data.success) {
-          setData(res.data);
+  const fetchAttendance = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api.get('/student/attendance');
+      if (res.data?.success) {
+        const records = Array.isArray(res.data.records) ? res.data.records : [];
+        setData({
+          summary: res.data.summary || EMPTY_ATTENDANCE.summary,
+          records,
+        });
+        if (records.length > 0) {
+          setSelectedSubjectCalc((prev) =>
+            prev && records.some((r) => r.subject === prev) ? prev : records[0].subject
+          );
+          setCorrectionSubject((prev) =>
+            prev && records.some((r) => r.subject === prev) ? prev : records[0].subject
+          );
         }
-      } catch (err) {
-        console.warn('Using mock attendance data:', err.message);
+      } else {
+        setError(res.data?.message || 'Failed to load attendance records');
       }
-    };
-    fetchAttendance();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to load attendance records from server');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const handleCorrectionSubmit = (e) => {
+  useEffect(() => {
+    fetchAttendance();
+  }, [fetchAttendance]);
+
+  const handleCorrectionSubmit = async (e) => {
     e.preventDefault();
-    if (!correctionReason || !correctionDate) {
+    if (!correctionReason.trim() || !correctionDate) {
       toast.error('Please specify both date and reason');
       return;
     }
-    toast.success('Attendance correction request submitted to faculty!');
-    setShowCorrectionModal(false);
-    setCorrectionReason('');
-    setCorrectionDate('');
+
+    setSubmittingCorrection(true);
+    try {
+      const res = await api.post('/complaints', {
+        category: 'Attendance Issue',
+        title: `Attendance Correction: ${correctionSubject} (${correctionDate})`,
+        description: `Subject: ${correctionSubject}\nClass Date: ${correctionDate}\nReason: ${correctionReason.trim()}`,
+        priority: 'Medium',
+      });
+
+      if (res.data?.success) {
+        const ticketId = res.data?.complaint?.ticketId;
+        toast.success(
+          ticketId
+            ? `Attendance correction submitted (${ticketId})!`
+            : 'Attendance correction request submitted!'
+        );
+        setShowCorrectionModal(false);
+        setCorrectionReason('');
+        setCorrectionDate('');
+      } else {
+        toast.error(res.data?.message || 'Failed to submit attendance correction request');
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to submit attendance correction request');
+    } finally {
+      setSubmittingCorrection(false);
+    }
   };
 
-  const filteredRecords = data.records?.filter((r) => {
+  const filteredRecords = (data.records || []).filter((r) => {
     if (filterType === 'All') return true;
     return r.type === filterType;
   });
@@ -85,7 +145,7 @@ const AttendanceDetails = () => {
   };
 
   // Calculator simulation logic
-  const targetRecord = data.records?.find((r) => r.subject === selectedSubjectCalc) || data.records[0];
+  const targetRecord = data.records?.find((r) => r.subject === selectedSubjectCalc) || data.records?.[0];
   const simPresent = targetRecord
     ? hypotheticalStatus === 'attend'
       ? targetRecord.present + hypotheticalClasses
@@ -94,8 +154,51 @@ const AttendanceDetails = () => {
   const simTotal = targetRecord ? targetRecord.total + hypotheticalClasses : 0;
   const simulatedPercentage = simTotal > 0 ? ((simPresent / simTotal) * 100).toFixed(2) : '0.00';
 
+  const modalSubjects =
+    data.records && data.records.length > 0
+      ? data.records.map((r) => r.subject)
+      : FALLBACK_SUBJECTS;
+
+  if (loading && data.records.length === 0) {
+    return (
+      <div className="glass-panel rounded-3xl p-12 flex flex-col items-center justify-center text-center gap-3">
+        <div className="w-10 h-10 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin" />
+        <p className="text-sm text-slate-300 font-medium">Loading attendance records...</p>
+      </div>
+    );
+  }
+
+  if (error && data.records.length === 0) {
+    return (
+      <div className="glass-panel rounded-3xl p-8 text-center space-y-4">
+        <div className="inline-flex p-3 rounded-2xl bg-rose-500/15 border border-rose-400/30 text-rose-300">
+          <AlertCircle className="w-6 h-6" />
+        </div>
+        <div>
+          <h2 className="text-lg font-bold text-white">Unable to Load Attendance</h2>
+          <p className="text-xs text-slate-400 mt-1">{error}</p>
+        </div>
+        <button
+          onClick={fetchAttendance}
+          className="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-2"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          <span>Retry</span>
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
+      {error && (
+        <div className="glass-card-inner border-amber-400/30 bg-amber-500/10 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs text-amber-200">
+          <span>Unable to refresh attendance ({error}).</span>
+          <button onClick={fetchAttendance} className="text-cyan-300 font-semibold hover:underline shrink-0">
+            Retry
+          </button>
+        </div>
+      )}
       {/* Title Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -116,7 +219,7 @@ const AttendanceDetails = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="glass-panel rounded-2xl p-5 border-cyan-500/30 bg-gradient-to-br from-cyan-500/15 via-transparent to-transparent relative overflow-hidden">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Total Classes</p>
-          <h3 className="text-3xl font-black text-white mt-2">{data.summary?.totalClasses || 180}</h3>
+          <h3 className="text-3xl font-black text-white mt-2">{data.summary?.totalClasses ?? 0}</h3>
           <div className="absolute right-3 bottom-3 text-cyan-400/20">
             <CalendarCheck className="w-14 h-14" />
           </div>
@@ -124,7 +227,7 @@ const AttendanceDetails = () => {
 
         <div className="glass-panel rounded-2xl p-5 border-emerald-500/30 bg-gradient-to-br from-emerald-500/15 via-transparent to-transparent relative overflow-hidden">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Present</p>
-          <h3 className="text-3xl font-black text-white mt-2">{data.summary?.presentClasses || 165}</h3>
+          <h3 className="text-3xl font-black text-white mt-2">{data.summary?.presentClasses ?? 0}</h3>
           <div className="absolute right-3 bottom-3 text-emerald-400/20">
             <CheckCircle2 className="w-14 h-14" />
           </div>
@@ -132,7 +235,7 @@ const AttendanceDetails = () => {
 
         <div className="glass-panel rounded-2xl p-5 border-rose-500/30 bg-gradient-to-br from-rose-500/15 via-transparent to-transparent relative overflow-hidden">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-rose-300">Absent</p>
-          <h3 className="text-3xl font-black text-white mt-2">{data.summary?.absentClasses || 15}</h3>
+          <h3 className="text-3xl font-black text-white mt-2">{data.summary?.absentClasses ?? 0}</h3>
           <div className="absolute right-3 bottom-3 text-rose-400/20">
             <XCircle className="w-14 h-14" />
           </div>
@@ -140,7 +243,7 @@ const AttendanceDetails = () => {
 
         <div className="glass-panel rounded-2xl p-5 border-purple-500/30 bg-gradient-to-br from-purple-500/15 via-transparent to-transparent relative overflow-hidden">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-purple-300">Percentage</p>
-          <h3 className="text-3xl font-black text-white mt-2">{data.summary?.overallPercentage || '91.67%'}</h3>
+          <h3 className="text-3xl font-black text-white mt-2">{data.summary?.overallPercentage || '0.00%'}</h3>
           <div className="absolute right-3 bottom-3 text-purple-400/20">
             <AlertTriangle className="w-14 h-14" />
           </div>
@@ -246,7 +349,7 @@ const AttendanceDetails = () => {
                 {simulatedPercentage}%
               </span>
               <p className="text-[11px] text-slate-400 mt-1">
-                From current {targetRecord?.percentage}
+                From current {targetRecord?.percentage || '0.00%'}
               </p>
             </div>
 
@@ -301,50 +404,58 @@ const AttendanceDetails = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06] text-sm">
-              {filteredRecords?.map((r) => {
-                const pctNumber = parseFloat(r.percentage);
-                const advice = getAttendanceAdvice(r.present, r.total);
+              {filteredRecords.length === 0 ? (
+                <tr>
+                  <td colSpan="7" className="py-10 px-4 text-center text-xs text-slate-400">
+                    No attendance records found for the selected filter.
+                  </td>
+                </tr>
+              ) : (
+                filteredRecords.map((r) => {
+                  const pctNumber = parseFloat(r.percentage);
+                  const advice = getAttendanceAdvice(r.present, r.total);
 
-                let badgeColor = 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30';
-                if (pctNumber < 65) {
-                  badgeColor = 'bg-rose-500/15 text-rose-300 border-rose-400/30';
-                } else if (pctNumber < 75) {
-                  badgeColor = 'bg-amber-500/15 text-amber-300 border-amber-400/30';
-                }
+                  let badgeColor = 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30';
+                  if (pctNumber < 65) {
+                    badgeColor = 'bg-rose-500/15 text-rose-300 border-rose-400/30';
+                  } else if (pctNumber < 75) {
+                    badgeColor = 'bg-amber-500/15 text-amber-300 border-amber-400/30';
+                  }
 
-                return (
-                  <tr key={r.id || r.subject} className="hover:bg-white/[0.04] transition-colors">
-                    <td className="py-4 px-4 font-semibold text-white">{r.subject}</td>
-                    <td className="py-4 px-4">
-                      <span className="px-2.5 py-1 text-xs font-medium rounded-full glass-card-inner text-slate-300">
-                        {r.type}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4 text-slate-300">{r.total}</td>
-                    <td className="py-4 px-4 text-emerald-300 font-semibold">{r.present}</td>
-                    <td className="py-4 px-4 text-rose-300 font-semibold">{r.absent}</td>
-                    <td className="py-4 px-4">
-                      <span className={`inline-block px-3 py-1 text-xs font-bold rounded-lg border ${badgeColor}`}>
-                        {r.percentage}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4">
-                      <span
-                        className={`text-xs font-medium flex items-center gap-1.5 ${
-                          advice.type === 'safe' ? 'text-slate-300' : 'text-amber-300 font-semibold'
-                        }`}
-                      >
-                        {advice.type === 'safe' ? (
-                          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                        ) : (
-                          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-                        )}
-                        <span>{advice.message}</span>
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
+                  return (
+                    <tr key={r.id || r.subject} className="hover:bg-white/[0.04] transition-colors">
+                      <td className="py-4 px-4 font-semibold text-white">{r.subject}</td>
+                      <td className="py-4 px-4">
+                        <span className="px-2.5 py-1 text-xs font-medium rounded-full glass-card-inner text-slate-300">
+                          {r.type}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4 text-slate-300">{r.total}</td>
+                      <td className="py-4 px-4 text-emerald-300 font-semibold">{r.present}</td>
+                      <td className="py-4 px-4 text-rose-300 font-semibold">{r.absent}</td>
+                      <td className="py-4 px-4">
+                        <span className={`inline-block px-3 py-1 text-xs font-bold rounded-lg border ${badgeColor}`}>
+                          {r.percentage}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4">
+                        <span
+                          className={`text-xs font-medium flex items-center gap-1.5 ${
+                            advice.type === 'safe' ? 'text-slate-300' : 'text-amber-300 font-semibold'
+                          }`}
+                        >
+                          {advice.type === 'safe' ? (
+                            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                          ) : (
+                            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                          )}
+                          <span>{advice.message}</span>
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
@@ -367,11 +478,11 @@ const AttendanceDetails = () => {
                   onChange={(e) => setCorrectionSubject(e.target.value)}
                   className="w-full glass-input rounded-xl py-2.5 px-3 text-sm text-white focus:outline-none"
                 >
-                  <option value="Mathematics">Mathematics</option>
-                  <option value="Science">Science</option>
-                  <option value="Chemistry">Chemistry</option>
-                  <option value="General Knowledge (GK)">General Knowledge (GK)</option>
-                  <option value="Odia">Odia</option>
+                  {modalSubjects.map((subj) => (
+                    <option key={subj} value={subj}>
+                      {subj}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -400,17 +511,19 @@ const AttendanceDetails = () => {
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
                 <button
                   type="button"
+                  disabled={submittingCorrection}
                   onClick={() => setShowCorrectionModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white"
+                  className="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-[0_6px_18px_-4px_rgba(6,182,212,0.5)]"
+                  disabled={submittingCorrection}
+                  className="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 disabled:opacity-60 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-[0_6px_18px_-4px_rgba(6,182,212,0.5)]"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>Submit Request</span>
+                  <span>{submittingCorrection ? 'Submitting...' : 'Submit Request'}</span>
                 </button>
               </div>
             </form>
