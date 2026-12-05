@@ -46,6 +46,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/student', studentRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/teacher', facultyRoutes);
 app.use('/api/faculty', facultyRoutes);
 app.use('/api/notices', noticeRoutes);
 

@@ -1,15 +1,33 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api from '../services/api';
 
 const AuthContext = createContext();
 
+export const normalizeRole = (role) => {
+  if (!role) return null;
+  const r = String(role).trim().toLowerCase();
+  if (r === 'faculty') return 'teacher';
+  return r;
+};
+
+export const getDashboardPath = (role) => {
+  const normalized = normalizeRole(role);
+  if (normalized === 'admin') return '/admin/dashboard';
+  if (normalized === 'teacher') return '/teacher/dashboard';
+  if (normalized === 'student') return '/student/dashboard';
+  return '/';
+};
+
 export const AuthProvider = ({ children }) => {
+  const [token, setToken] = useState(() => localStorage.getItem('campus_erp_token'));
   const [user, setUser] = useState(() => {
+    const savedToken = localStorage.getItem('campus_erp_token');
     const savedUser = localStorage.getItem('campus_erp_user');
-    if (!savedUser) return null;
+    if (!savedToken || !savedUser) return null;
     try {
       const parsed = JSON.parse(savedUser);
-      const userKey = parsed.email || parsed.id || 'student';
+      parsed.role = normalizeRole(parsed.role);
+      const userKey = parsed.email || parsed.rollNumber || parsed.id || 'user';
       const persistentAvatar =
         localStorage.getItem(`campus_erp_avatar_${userKey}`) ||
         localStorage.getItem('campus_erp_saved_avatar');
@@ -17,12 +35,70 @@ export const AuthProvider = ({ children }) => {
         parsed.avatar = persistentAvatar;
       }
       return parsed;
-    } catch (e) {
+    } catch {
       return null;
     }
   });
-  const [token, setToken] = useState(() => localStorage.getItem('campus_erp_token'));
   const [loading, setLoading] = useState(false);
+  const [initializing, setInitializing] = useState(() => Boolean(localStorage.getItem('campus_erp_token')));
+
+  const logout = useCallback(() => {
+    setUser(null);
+    setToken(null);
+    localStorage.removeItem('campus_erp_user');
+    localStorage.removeItem('campus_erp_token');
+  }, []);
+
+  // Verify stored JWT with backend on mount so tampered localStorage roles or expired tokens are rejected
+  useEffect(() => {
+    let isMounted = true;
+
+    const verifySession = async () => {
+      const storedToken = localStorage.getItem('campus_erp_token');
+      if (!storedToken) {
+        if (isMounted) {
+          setUser(null);
+          setInitializing(false);
+        }
+        return;
+      }
+
+      try {
+        const res = await api.get('/auth/me');
+        if (isMounted && res.data?.success && res.data?.user) {
+          const verifiedUser = {
+            ...res.data.user,
+            role: normalizeRole(res.data.user.role),
+          };
+          const userKey = verifiedUser.email || verifiedUser.rollNumber || verifiedUser.id || 'user';
+          const persistentAvatar =
+            localStorage.getItem(`campus_erp_avatar_${userKey}`) ||
+            localStorage.getItem('campus_erp_saved_avatar');
+          if (persistentAvatar && (!verifiedUser.avatar || verifiedUser.avatar.includes('photo-1534528741775-53994a69daeb'))) {
+            verifiedUser.avatar = persistentAvatar;
+          }
+          setUser(verifiedUser);
+          localStorage.setItem('campus_erp_user', JSON.stringify(verifiedUser));
+        } else if (isMounted) {
+          logout();
+        }
+      } catch (err) {
+        if (isMounted) {
+          logout();
+        }
+      } finally {
+        if (isMounted) {
+          setInitializing(false);
+        }
+      }
+    };
+
+    verifySession();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [logout]);
 
   useEffect(() => {
     if (token) {
@@ -32,26 +108,26 @@ export const AuthProvider = ({ children }) => {
     }
   }, [token]);
 
-  const loginUser = async (emailOrUsername, password, selectedRole) => {
+  const loginUser = async (identifierInput, password) => {
     setLoading(true);
-    const identifier = (emailOrUsername || '').trim();
+    const identifier = (identifierInput || '').trim();
 
     try {
       const response = await api.post('/auth/login', {
-        email: identifier,
-        username: identifier,
+        identifier,
         password,
-        role: selectedRole,
       });
 
-      if (response.data.success && response.data.user) {
-        const returnedUser = response.data.user;
-        const userKey = returnedUser.email || returnedUser.rollNumber || returnedUser.id || 'student';
+      if (response.data?.success && response.data?.token && response.data?.user) {
+        const returnedUser = {
+          ...response.data.user,
+          role: normalizeRole(response.data.user.role),
+        };
+        const userKey = returnedUser.email || returnedUser.rollNumber || returnedUser.id || 'user';
         const persistentAvatar =
           localStorage.getItem(`campus_erp_avatar_${userKey}`) ||
           localStorage.getItem('campus_erp_saved_avatar');
 
-        // Preserve customized profile picture across logins
         if (persistentAvatar && (!returnedUser.avatar || returnedUser.avatar.includes('photo-1534528741775-53994a69daeb'))) {
           returnedUser.avatar = persistentAvatar;
         } else if (returnedUser.avatar && !returnedUser.avatar.includes('photo-1534528741775-53994a69daeb')) {
@@ -59,72 +135,43 @@ export const AuthProvider = ({ children }) => {
           localStorage.setItem(`campus_erp_avatar_${userKey}`, returnedUser.avatar);
         }
 
-        setUser(returnedUser);
-        setToken(response.data.token);
+        localStorage.setItem('campus_erp_token', response.data.token);
         localStorage.setItem('campus_erp_user', JSON.stringify(returnedUser));
+        setToken(response.data.token);
+        setUser(returnedUser);
         return { success: true, user: returnedUser };
       }
+
+      return { success: false, message: response.data?.message || 'Authentication failed' };
     } catch (err) {
-      console.warn('Live API response fallback, auto-detecting demo role for immediate access:', err.message);
-
-      // Auto-detect role from credentials
-      const isIdentifierAdmin = identifier.toLowerCase().includes('admin');
-      const isIdentifierFaculty = identifier.toLowerCase().includes('faculty') || identifier.toLowerCase().includes('prof');
-      const detectedRole = selectedRole || (isIdentifierAdmin ? 'admin' : isIdentifierFaculty ? 'faculty' : 'student');
-
-      const userKey = identifier || 'student';
-      const persistentAvatar =
-        localStorage.getItem(`campus_erp_avatar_${userKey}`) ||
-        localStorage.getItem('campus_erp_saved_avatar');
-
-      let demoUser = {
-        name: 'Debasish Pradhan',
-        email: identifier || 'student@campus.edu',
-        role: 'student',
-        avatar: persistentAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
-        batch: 'B.Tech CSE | Final Year',
-        department: 'Computer Science & Engineering',
-      };
-
-      if (detectedRole === 'faculty') {
-        demoUser = {
-          name: 'Prof. S. Das',
-          email: identifier || 'faculty@campus.edu',
-          role: 'faculty',
-          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80',
-          department: 'Computer Science & Engineering',
-          designation: 'Associate Professor',
-        };
-      } else if (detectedRole === 'admin') {
-        demoUser = {
-          name: 'Chief Administrator',
-          email: identifier || 'admin@campus.edu',
-          role: 'admin',
-          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80',
-          department: 'Academic Office',
-          batch: 'System Administration',
-        };
-      }
-
-      setUser(demoUser);
-      setToken('demo_token_xyz_123');
-      localStorage.setItem('campus_erp_user', JSON.stringify(demoUser));
-      return { success: true, user: demoUser };
+      const message =
+        err.response?.data?.message ||
+        (err.code === 'ERR_NETWORK'
+          ? 'Unable to connect to authentication server'
+          : 'Invalid credentials');
+      return { success: false, message };
     } finally {
       setLoading(false);
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem('campus_erp_user');
-    localStorage.removeItem('campus_erp_token');
-    // Note: permanent user avatar (campus_erp_saved_avatar) is intentionally preserved so re-login never loses custom photos!
-  };
+  const role = normalizeRole(user?.role);
+  const isAuthenticated = Boolean(user && token && role);
 
   return (
-    <AuthContext.Provider value={{ user, token, role: user?.role, loginUser, logout, loading, setUser }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        role,
+        isAuthenticated,
+        initializing,
+        loading,
+        loginUser,
+        logout,
+        setUser,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

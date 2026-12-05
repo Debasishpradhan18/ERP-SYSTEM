@@ -9,6 +9,13 @@ const Navbar = ({ onMenuClick }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
 
+  const userSubtitle =
+    role === 'student'
+      ? `${user?.department || 'Student'}${user?.rollNumber ? ` | Roll No: ${user.rollNumber}` : ''}`
+      : role === 'teacher'
+        ? user?.designation || 'Teacher Portal'
+        : 'School Administration';
+
   return (
     <header className="h-16 bg-[#0d1017]/90 backdrop-blur-md border-b border-[#1e2433] sticky top-0 z-30 flex items-center justify-between px-4 sm:px-8">
       {/* Left side: Hamburger button + Search */}
@@ -46,20 +53,16 @@ const Navbar = ({ onMenuClick }) => {
             <div className="absolute right-0 mt-2 w-80 bg-[#141923] border border-[#232a3b] rounded-xl shadow-2xl p-4 z-50">
               <div className="flex items-center justify-between pb-3 border-b border-[#232a3b]">
                 <h4 className="text-sm font-semibold text-white">Notifications</h4>
-                <span className="text-xs bg-[#079BB5]/20 text-[#079BB5] px-2 py-0.5 rounded-full font-medium">3 New</span>
+                <span className="text-xs bg-[#079BB5]/20 text-[#079BB5] px-2 py-0.5 rounded-full font-medium">Latest</span>
               </div>
               <div className="mt-3 space-y-2.5 text-xs">
                 <div className="p-2 rounded-lg bg-[#1c2230] hover:bg-[#232b3d] cursor-pointer transition">
-                  <p className="font-medium text-white">Mid-Semester Exam Schedule</p>
-                  <p className="text-gray-400 mt-0.5">Exam schedule has been published for Sem 6.</p>
+                  <p className="font-medium text-white">Term 2 Examination Date Sheet</p>
+                  <p className="text-gray-400 mt-0.5">Final assessment date sheet announced for Class 10.</p>
                 </div>
                 <div className="p-2 rounded-lg bg-[#1c2230] hover:bg-[#232b3d] cursor-pointer transition">
-                  <p className="font-medium text-white">Attendance Shortfall Alert</p>
-                  <p className="text-gray-400 mt-0.5">Computer Networks attendance is at 73.33%.</p>
-                </div>
-                <div className="p-2 rounded-lg bg-[#1c2230] hover:bg-[#232b3d] cursor-pointer transition">
-                  <p className="font-medium text-white">Fee Due Reminder</p>
-                  <p className="text-gray-400 mt-0.5">Remaining ₹5,000 due by 30th April.</p>
+                  <p className="font-medium text-white">Parent-Teacher Meeting (PTM)</p>
+                  <p className="text-gray-400 mt-0.5">Upcoming PTM scheduled this Saturday at 10:00 AM.</p>
                 </div>
               </div>
             </div>
@@ -78,32 +81,34 @@ const Navbar = ({ onMenuClick }) => {
               className="w-8 h-8 rounded-full object-cover ring-2 ring-[#079BB5]/40"
             />
             <div className="hidden md:flex flex-col text-left">
-              <span className="text-sm font-bold text-white tracking-wide">{user?.name || 'Debasish Pradhan'}</span>
-              <span className="text-xs text-gray-400">{user?.batch || 'B.Tech CSE | Final Year'}</span>
+              <span className="text-sm font-bold text-white tracking-wide">{user?.name || 'User'}</span>
+              <span className="text-xs text-gray-400">{userSubtitle}</span>
             </div>
           </div>
 
           {dropdownOpen && (
-            <div className="absolute right-0 mt-2 w-48 bg-[#141923] border border-[#232a3b] rounded-xl shadow-2xl py-2 z-50">
+            <div className="absolute right-0 mt-2 w-52 bg-[#141923] border border-[#232a3b] rounded-xl shadow-2xl py-2 z-50">
               <div className="px-4 py-2 border-b border-[#232a3b]">
                 <p className="text-sm font-semibold text-white">{user?.name}</p>
                 <p className="text-xs text-gray-400 truncate">{user?.email}</p>
               </div>
-              <button
-                onClick={() => {
-                  setDropdownOpen(false);
-                  navigate('/student/profile');
-                }}
-                className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#1f2737] flex items-center gap-2"
-              >
-                <UserIcon className="w-4 h-4 text-gray-400" />
-                Profile
-              </button>
+              {role === 'student' && (
+                <button
+                  onClick={() => {
+                    setDropdownOpen(false);
+                    navigate('/student/profile');
+                  }}
+                  className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#1f2737] flex items-center gap-2"
+                >
+                  <UserIcon className="w-4 h-4 text-gray-400" />
+                  Profile
+                </button>
+              )}
               <button
                 onClick={() => {
                   setDropdownOpen(false);
                   logout();
-                  navigate('/');
+                  navigate('/', { replace: true });
                 }}
                 className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-red-500/10 flex items-center gap-2"
               >

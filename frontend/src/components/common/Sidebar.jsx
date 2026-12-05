@@ -12,48 +12,50 @@ import {
   Bell,
   User,
   Users,
-  Building2,
-  FileSpreadsheet,
   X,
   LogOut,
 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, getDashboardPath } from '../../context/AuthContext';
 
 const Sidebar = ({ isOpen, setIsOpen }) => {
-  const { user, role, logout } = useAuth();
+  const { role, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
     logout();
-    navigate('/');
+    navigate('/', { replace: true });
   };
 
   const studentLinks = [
     { name: 'Dashboard', path: '/student/dashboard', icon: LayoutDashboard },
     { name: 'Attendance', path: '/student/attendance', icon: CalendarCheck },
-    { name: 'Examination', path: '/student/examination', icon: BookOpen },
+    { name: 'Report Card', path: '/student/examination', icon: BookOpen },
     { name: 'Timetable', path: '/student/timetable', icon: Calendar },
-    { name: 'Assignments', path: '/student/assignments', icon: FileText },
-    { name: 'Due Amount', path: '/student/fees', icon: Wallet },
-    { name: 'Raise a Problem', path: '/student/complaints', icon: MessageSquare },
+    { name: 'Homework', path: '/student/assignments', icon: FileText },
+    { name: 'School Fees', path: '/student/fees', icon: Wallet },
+    { name: 'Leave / Helpdesk', path: '/student/complaints', icon: MessageSquare },
     { name: 'Notice Board', path: '/student/notices', icon: Bell },
     { name: 'My Profile', path: '/student/profile', icon: User },
+  ];
+
+  const teacherLinks = [
+    { name: 'Dashboard', path: '/teacher/dashboard', icon: LayoutDashboard },
+    { name: 'Notice Board', path: '/teacher/notices', icon: Bell },
   ];
 
   const adminLinks = [
     { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
     { name: 'Students', path: '/admin/students', icon: Users },
-    { name: 'Faculty', path: '/admin/faculty', icon: User },
-    { name: 'Subjects', path: '/admin/subjects', icon: BookOpen },
-    { name: 'Timetable', path: '/admin/timetable', icon: Calendar },
-    { name: 'Attendance', path: '/admin/attendance', icon: CalendarCheck },
-    { name: 'Examination', path: '/admin/examination', icon: FileSpreadsheet },
-    { name: 'Fees', path: '/admin/fees', icon: Wallet },
-    { name: 'Complaints', path: '/admin/complaints', icon: MessageSquare },
+    { name: 'Requests & Leave', path: '/admin/complaints', icon: MessageSquare },
     { name: 'Notice Board', path: '/admin/notices', icon: Bell },
   ];
 
-  const links = role === 'admin' ? adminLinks : studentLinks;
+  const links =
+    role === 'admin'
+      ? adminLinks
+      : role === 'teacher'
+        ? teacherLinks
+        : studentLinks;
 
   return (
     <>
@@ -73,11 +75,14 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       >
         {/* Brand header */}
         <div className="h-16 flex items-center justify-between px-6 border-b border-[#1e2433]/70">
-          <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate(role === 'admin' ? '/admin/dashboard' : '/student/dashboard')}>
+          <div
+            className="flex items-center gap-2.5 cursor-pointer"
+            onClick={() => navigate(getDashboardPath(role))}
+          >
             <div className="p-2 bg-[#079BB5]/20 rounded-lg text-[#079BB5]">
               <GraduationCap className="w-6 h-6" />
             </div>
-            <span className="text-xl font-bold tracking-tight text-white">Campus ERP</span>
+            <span className="text-xl font-bold tracking-tight text-white">School ERP</span>
           </div>
           <button
             onClick={() => setIsOpen(false)}

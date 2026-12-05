@@ -14,7 +14,7 @@ router.use(protect);
 
 router.post('/', authorize('student'), upload.single('attachment'), createComplaint);
 router.get('/my', authorize('student'), getMyComplaints);
-router.get('/', authorize('admin', 'faculty'), getAllComplaints);
-router.put('/:id', authorize('admin', 'faculty'), updateComplaintStatus);
+router.get('/', authorize('admin', 'teacher'), getAllComplaints);
+router.put('/:id', authorize('admin', 'teacher'), updateComplaintStatus);
 
 export default router;

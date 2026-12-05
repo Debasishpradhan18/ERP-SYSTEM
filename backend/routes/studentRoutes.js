@@ -11,7 +11,7 @@ import { protect, authorize } from '../middleware/authMiddleware.js';
 const router = express.Router();
 
 router.use(protect);
-router.use(authorize('student', 'admin'));
+router.use(authorize('student'));
 
 router.get('/dashboard', getStudentDashboard);
 router.get('/attendance', getStudentAttendance);

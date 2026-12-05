@@ -6,7 +6,15 @@ import toast from 'react-hot-toast';
 
 const StudentIDCardModal = ({ isOpen, onClose }) => {
   const { user } = useAuth();
-  const student = mockStudentData.student;
+  const profile = user?.profile || {};
+  const student = {
+    ...mockStudentData.student,
+    ...profile,
+    name: user?.name || mockStudentData.student.name,
+    rollNumber: user?.rollNumber || profile.rollNumber || mockStudentData.student.rollNumber,
+    admissionNumber: user?.admissionNumber || profile.registrationNumber || mockStudentData.student.admissionNumber,
+    department: user?.department || profile.department || mockStudentData.student.department,
+  };
   const [isFlipped, setIsFlipped] = useState(false);
 
   if (!isOpen) return null;
@@ -58,12 +66,12 @@ const StudentIDCardModal = ({ isOpen, onClose }) => {
                     <GraduationCap className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-black text-white tracking-wider uppercase">CAMPUS ERP</h3>
-                    <p className="text-[9px] text-[#079BB5] uppercase font-bold tracking-widest">University Identity Card</p>
+                    <h3 className="text-sm font-black text-white tracking-wider uppercase">SCHOOL ERP</h3>
+                    <p className="text-[9px] text-[#079BB5] uppercase font-bold tracking-widest">Student Identity Card</p>
                   </div>
                 </div>
                 <span className="text-[10px] font-mono bg-[#16A34A]/20 text-[#16A34A] px-2 py-0.5 rounded-full border border-[#16A34A]/30 font-bold">
-                  VALID
+                  ACTIVE
                 </span>
               </div>
 
@@ -81,28 +89,28 @@ const StudentIDCardModal = ({ isOpen, onClose }) => {
               <div>
                 <h2 className="text-lg font-black text-white tracking-tight">{user?.name || student.name}</h2>
                 <p className="text-xs font-mono font-bold text-[#079BB5] mt-0.5">
-                  Roll No: {student.rollNumber}
+                  Roll No: {student.rollNumber} &bull; Admission No: {student.admissionNumber}
                 </p>
-                <p className="text-xs text-gray-300 font-medium mt-0.5">B.Tech - Computer Science & Engineering</p>
+                <p className="text-xs text-gray-300 font-medium mt-0.5">{student.department}</p>
               </div>
 
               {/* Grid Metadata */}
               <div className="grid grid-cols-2 gap-2 text-left bg-[#171d2b]/80 p-3 rounded-xl border border-[#232a3b] text-[11px]">
                 <div>
-                  <span className="text-gray-400 block text-[9px] uppercase font-semibold">Valid Thru</span>
-                  <span className="font-bold text-white">June 2026</span>
+                  <span className="text-gray-400 block text-[9px] uppercase font-semibold">Academic Year</span>
+                  <span className="font-bold text-white">2025 – 2026</span>
                 </div>
                 <div>
                   <span className="text-gray-400 block text-[9px] uppercase font-semibold">Blood Group</span>
                   <span className="font-bold text-red-400">O+ (Positive)</span>
                 </div>
                 <div>
-                  <span className="text-gray-400 block text-[9px] uppercase font-semibold">Reg. No</span>
-                  <span className="font-bold text-white">REG-2022-CSE-088</span>
+                  <span className="text-gray-400 block text-[9px] uppercase font-semibold">Bus Route</span>
+                  <span className="font-bold text-white">Route No. 7</span>
                 </div>
                 <div>
-                  <span className="text-gray-400 block text-[9px] uppercase font-semibold">Emergency</span>
-                  <span className="font-bold text-emerald-400">+91 91234 56789</span>
+                  <span className="text-gray-400 block text-[9px] uppercase font-semibold">Parent Contact</span>
+                  <span className="font-bold text-emerald-400">+91 98765 43210</span>
                 </div>
               </div>
 
@@ -120,24 +128,24 @@ const StudentIDCardModal = ({ isOpen, onClose }) => {
             /* BACK SIDE OF ID CARD */
             <div className="space-y-4 py-2">
               <div className="border-b border-[#232a3b] pb-2 text-left">
-                <h4 className="text-xs font-bold text-white uppercase tracking-wider">Campus Regulations</h4>
+                <h4 className="text-xs font-bold text-white uppercase tracking-wider">School Guidelines</h4>
                 <p className="text-[10px] text-gray-400 mt-1 leading-relaxed">
-                  1. This digital pass must be presented upon request by campus security or library officials.
+                  1. The student must carry and display this identity card while on school premises and during school transport.
                   <br />
-                  2. Non-transferable and strictly intended for university academic use.
+                  2. In case of card loss, immediately inform the Principal / Administrative Office for replacement.
                 </p>
               </div>
 
               <div className="p-3 bg-[#171d2b] rounded-xl border border-[#232a3b] text-left text-xs space-y-1">
-                <p className="text-[10px] text-gray-400 uppercase font-semibold">Campus Address</p>
-                <p className="text-white font-medium">Main University Campus, Engineering Enclave</p>
-                <p className="text-gray-400 text-[11px]">Email: info@campuserp.edu | Phone: +91 674 2300000</p>
+                <p className="text-[10px] text-gray-400 uppercase font-semibold">School Campus Address</p>
+                <p className="text-white font-medium">Model Secondary School, Sector 4, Academic Enclave</p>
+                <p className="text-gray-400 text-[11px]">Email: contact@schoolerp.edu | Phone: +91 98765 43210</p>
               </div>
 
               <div className="pt-3 border-t border-[#232a3b] flex items-center justify-between">
                 <div className="text-left">
                   <p className="text-[10px] font-mono text-[#079BB5] font-bold">DIGITALLY AUTHORIZED</p>
-                  <p className="text-[9px] text-gray-400">Registrar & Dean Office</p>
+                  <p className="text-[9px] text-gray-400">Office of the Principal</p>
                 </div>
                 <div className="p-2 bg-white rounded-lg">
                   <QrCode className="w-10 h-10 text-black" />

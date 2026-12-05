@@ -40,6 +40,10 @@ export const sequelize = new Sequelize(DB_NAME, DB_USER, DB_PASSWORD, {
   },
 });
 
+let mysqlConnected = false;
+
+export const isMySQLConnected = () => mysqlConnected;
+
 export const connectMySQL = async () => {
   try {
     await initializeDatabase();
@@ -47,9 +51,13 @@ export const connectMySQL = async () => {
     console.log(`🐬 [MySQL Connected]: Successfully connected to MySQL at ${DB_HOST}:${DB_PORT}/${DB_NAME}`);
     await sequelize.sync({ alter: true });
     console.log(`📋 [MySQL Synced]: Tables synchronized with Workbench schemas.`);
+    mysqlConnected = true;
+    return true;
   } catch (error) {
+    mysqlConnected = false;
     console.error(`[MySQL Connection Error]: ${error.message}`);
     console.warn(`[Notice]: Verify your MySQL credentials in backend/.env (DB_USER, DB_PASSWORD).`);
+    return false;
   }
 };
 

@@ -41,11 +41,11 @@ const seedAll = async () => {
     });
 
     const facultyUser = await User.create({
-      name: 'Prof. S. Das',
-      email: 'faculty@campus.edu',
+      name: 'Mrs. Sunita Sharma',
+      email: 'teacher@schoolerp.edu',
       password: 'password123',
-      role: 'faculty',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80',
+      role: 'teacher',
+      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=250&q=80',
       phoneNumber: '+91 98765 43210',
     });
 

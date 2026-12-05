@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Wallet,
   CheckCircle,
@@ -14,12 +14,32 @@ import {
   Copy,
   Smartphone,
 } from 'lucide-react';
-import { mockFeeData } from '../../services/api';
+import api, { mockFeeData } from '../../services/api';
 import confetti from 'canvas-confetti';
 import toast from 'react-hot-toast';
 
 const DueAmount = () => {
   const [data, setData] = useState(mockFeeData);
+
+  useEffect(() => {
+    const fetchFees = async () => {
+      try {
+        const res = await api.get('/student/fees');
+        if (res.data?.success) {
+          setData({
+            totalFee: res.data.totalFee,
+            paidAmount: res.data.paidAmount,
+            dueAmount: res.data.dueAmount,
+            dueDate: res.data.dueDate,
+            history: res.data.history || [],
+          });
+        }
+      } catch (err) {
+        console.warn('Using fallback fee data:', err.message);
+      }
+    };
+    fetchFees();
+  }, []);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);

@@ -1,11 +1,28 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, MapPin, User, ChevronRight } from 'lucide-react';
-import { mockTimetableData } from '../../services/api';
+import api, { mockTimetableData } from '../../services/api';
 
 const ClassTimetable = () => {
   const [activeTab, setActiveTab] = useState('Today');
   const [selectedDay, setSelectedDay] = useState('Monday');
-  const data = mockTimetableData;
+  const [data, setData] = useState(mockTimetableData);
+
+  useEffect(() => {
+    const fetchTimetable = async () => {
+      try {
+        const res = await api.get('/student/timetable');
+        if (res.data?.success && res.data.weekly?.length) {
+          setData({
+            today: res.data.today?.length ? res.data.today : mockTimetableData.today,
+            weekly: res.data.weekly,
+          });
+        }
+      } catch (err) {
+        console.warn('Using fallback timetable:', err.message);
+      }
+    };
+    fetchTimetable();
+  }, []);
 
   const currentDaySchedule = data.weekly.find((d) => d.day === selectedDay)?.classes || data.today;
 

@@ -4,7 +4,7 @@ import { protect, authorize } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-router.get('/', getNotices);
+router.get('/', protect, getNotices);
 router.post('/', protect, authorize('admin'), createNotice);
 
 export default router;

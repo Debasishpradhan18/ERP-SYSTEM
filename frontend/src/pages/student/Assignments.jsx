@@ -6,37 +6,37 @@ const Assignments = () => {
   const [assignments, setAssignments] = useState([
     {
       id: 1,
-      title: 'ER Diagram & Relational Schema Design',
-      subject: 'DBMS',
-      faculty: 'Prof. S. Das',
-      dueDate: '16 May 2026',
+      title: 'NCERT Chapter 8: Trigonometry & Quadratic Equations Worksheet',
+      subject: 'Mathematics',
+      faculty: 'Mr. R. K. Mishra',
+      dueDate: '20 Feb 2026',
       status: 'Pending',
       marks: 'Pending',
     },
     {
       id: 2,
-      title: 'CPU Scheduling Algorithms Simulation',
-      subject: 'Operating System',
-      faculty: 'Prof. P. Sahoo',
-      dueDate: '10 May 2026',
+      title: 'Science Practical File: Acid-Base Indicators & Biology Diagrams',
+      subject: 'Science',
+      faculty: 'Mrs. Sunita Sharma',
+      dueDate: '16 Feb 2026',
       status: 'Submitted',
       marks: '19 / 20',
     },
     {
       id: 3,
-      title: 'Subnetting & Socket Programming',
-      subject: 'Computer Networks',
-      faculty: 'Prof. A. Nayak',
-      dueDate: '04 May 2026',
+      title: 'English Essay: "Role of Youth in Environmental Protection"',
+      subject: 'English',
+      faculty: 'Ms. Ananya Sen',
+      dueDate: '12 Feb 2026',
       status: 'Graded',
       marks: '18 / 20',
     },
     {
       id: 4,
-      title: 'React Single Page Application',
-      subject: 'Web Technology',
-      faculty: 'Prof. K. Verma',
-      dueDate: '20 May 2026',
+      title: 'Social Science Map Work: Major River Valley Projects & Minerals',
+      subject: 'Social Science',
+      faculty: 'Mr. P. K. Sahoo',
+      dueDate: '24 Feb 2026',
       status: 'Pending',
       marks: 'Pending',
     },
@@ -48,15 +48,15 @@ const Assignments = () => {
     setAssignments(
       assignments.map((a) => (a.id === id ? { ...a, status: 'Submitted' } : a))
     );
-    toast.success('Assignment submitted successfully!');
+    toast.success('Homework submitted successfully to subject teacher!');
     setActiveUploadId(null);
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Assignments</h1>
-        <p className="text-sm text-gray-400 mt-1">Coursework tasks, submission portals, and grading evaluation</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Homework & Assignments</h1>
+        <p className="text-sm text-gray-400 mt-1">Class 10-A daily homework, teacher feedback, and digital submissions</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

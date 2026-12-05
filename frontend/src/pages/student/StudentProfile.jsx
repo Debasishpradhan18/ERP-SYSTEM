@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   User,
   Phone,
@@ -17,14 +17,38 @@ import {
   CreditCard,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { mockStudentData } from '../../services/api';
+import api, { mockStudentData } from '../../services/api';
 import StudentIDCardModal from '../../components/common/StudentIDCardModal';
 import toast from 'react-hot-toast';
 
 const StudentProfile = () => {
   const { user, setUser } = useAuth();
-  const student = mockStudentData.student;
+  const [student, setStudent] = useState(() => ({
+    ...mockStudentData.student,
+    ...(user?.profile || {}),
+    name: user?.name || mockStudentData.student.name,
+    email: user?.email || mockStudentData.student.email,
+    rollNumber: user?.rollNumber || user?.profile?.rollNumber || mockStudentData.student.rollNumber,
+    admissionNumber:
+      user?.admissionNumber || user?.profile?.registrationNumber || mockStudentData.student.admissionNumber,
+    department: user?.department || user?.profile?.department || mockStudentData.student.department,
+    batch: user?.batch || user?.profile?.batch || mockStudentData.student.batch,
+  }));
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const res = await api.get('/student/dashboard');
+        if (res.data?.success && res.data.data?.student) {
+          setStudent((prev) => ({ ...prev, ...res.data.data.student }));
+        }
+      } catch (err) {
+        console.warn('Using session student profile:', err.message);
+      }
+    };
+    fetchProfile();
+  }, []);
 
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewImage, setPreviewImage] = useState(null);
@@ -146,7 +170,7 @@ const StudentProfile = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Student Profile</h1>
-          <p className="text-sm text-gray-400 mt-1">Official University Enrollment & Proctor Details</p>
+          <p className="text-sm text-gray-400 mt-1">Official Student Record & Class Teacher Details</p>
         </div>
 
         <button
@@ -154,7 +178,7 @@ const StudentProfile = () => {
           className="px-4 py-2.5 bg-gradient-to-r from-[#079BB5] to-[#16A34A] hover:brightness-110 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-[#079BB5]/20 flex items-center gap-2 self-start sm:self-auto"
         >
           <CreditCard className="w-4 h-4" />
-          <span>View Digital ID Card 🪪</span>
+          <span>View School ID Card 🪪</span>
         </button>
       </div>
 
@@ -239,46 +263,62 @@ const StudentProfile = () => {
           <div className="w-full mt-6 pt-6 border-t border-[#232a3b] space-y-3 text-left text-sm">
             <div className="flex justify-between">
               <span className="text-gray-400 text-xs">Roll Number:</span>
-              <span className="font-semibold text-white text-xs">{student.rollNumber}</span>
+              <span className="font-semibold text-white text-xs">{student.rollNumber || '18'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400 text-xs">Registration No:</span>
-              <span className="font-semibold text-white text-xs">REG-2022-CSE-088</span>
+              <span className="text-gray-400 text-xs">Admission No:</span>
+              <span className="font-semibold text-white text-xs">{student.admissionNumber || 'SCH-2022-10A-018'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400 text-xs">Current Semester:</span>
-              <span className="font-semibold text-white text-xs">Semester 6</span>
+              <span className="text-gray-400 text-xs">Class & Section:</span>
+              <span className="font-semibold text-white text-xs">{student.department}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400 text-xs">Academic Status:</span>
+              <span className="text-gray-400 text-xs">Academic Year:</span>
+              <span className="font-semibold text-white text-xs">2025 – 2026</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-400 text-xs">Blood Group:</span>
+              <span className="font-semibold text-white text-xs">{student.bloodGroup || 'O+'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-400 text-xs">Parent / Guardian:</span>
+              <span className="font-semibold text-white text-xs">{student.parentName || 'Mr. Ashok Pradhan'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-400 text-xs">Bus / Transport:</span>
+              <span className="font-semibold text-white text-xs">{student.busRoute || 'Route 7 (City Center)'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-400 text-xs">Enrollment Status:</span>
               <span className="font-semibold text-emerald-400 text-xs">Active Regular</span>
             </div>
           </div>
         </div>
 
-        {/* Proctor Details Card matching reference Card 3 */}
+        {/* Class Teacher Details Card */}
         <div className="lg:col-span-2 bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl space-y-6">
           <div className="flex items-center gap-3 pb-4 border-b border-[#232a3b]">
             <div className="p-3 bg-[#475569] rounded-xl text-white">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">Assigned Faculty Proctor</h3>
-              <p className="text-xs text-gray-400">Mentor for academic progress and university guidance</p>
+              <h3 className="text-lg font-bold text-white">Assigned Class Teacher</h3>
+              <p className="text-xs text-gray-400">Class Mentor for academic progress and parent communication</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-4 rounded-xl bg-[#171d2b] border border-[#232a3b] space-y-1">
-              <p className="text-xs text-gray-400 font-semibold uppercase">Proctor Name</p>
+              <p className="text-xs text-gray-400 font-semibold uppercase">Class Teacher</p>
               <p className="text-base font-bold text-white">{student.proctor.name}</p>
-              <p className="text-xs text-[#079BB5]">Senior Faculty Mentor</p>
+              <p className="text-xs text-[#079BB5]">Senior Science Teacher</p>
             </div>
 
             <div className="p-4 rounded-xl bg-[#171d2b] border border-[#232a3b] space-y-1">
-              <p className="text-xs text-gray-400 font-semibold uppercase">Department</p>
-              <p className="text-base font-bold text-white">{student.proctor.department}</p>
-              <p className="text-xs text-gray-400">School of Engineering</p>
+              <p className="text-xs text-gray-400 font-semibold uppercase">School Wing</p>
+              <p className="text-base font-bold text-white">Secondary Wing (Classes 9 & 10)</p>
+              <p className="text-xs text-gray-400">CBSE Curriculum</p>
             </div>
 
             <div className="p-4 rounded-xl bg-[#171d2b] border border-[#232a3b] space-y-1">
@@ -286,11 +326,11 @@ const StudentProfile = () => {
               <p className="text-base font-bold text-emerald-400 flex items-center gap-2">
                 <Phone className="w-4 h-4" /> {student.proctor.phone}
               </p>
-              <p className="text-xs text-gray-400">Office hours: 10 AM - 4 PM</p>
+              <p className="text-xs text-gray-400">Calling Hours: 02:00 PM - 04:00 PM</p>
             </div>
 
             <div className="p-4 rounded-xl bg-[#171d2b] border border-[#232a3b] space-y-1">
-              <p className="text-xs text-gray-400 font-semibold uppercase">Official Email</p>
+              <p className="text-xs text-gray-400 font-semibold uppercase">Teacher Email</p>
               <p className="text-base font-bold text-[#079BB5] flex items-center gap-2">
                 <Mail className="w-4 h-4" /> {student.proctor.email}
               </p>
@@ -299,7 +339,7 @@ const StudentProfile = () => {
           </div>
 
           <div className="p-4 rounded-xl bg-[#171d2b]/60 border border-[#232a3b] text-xs text-gray-300 leading-relaxed">
-            <strong className="text-white">Note:</strong> Proctor meetings are scheduled bi-weekly. For urgent academic attendance or fee clearance, visit Block B - Room 302 or message your proctor directly through the ERP messaging window.
+            <strong className="text-white">Note:</strong> Parent-Teacher Meetings (PTM) are organized every month. For leave sanctions, school diary signatures, or academic guidance, parents can visit during visiting hours or submit a request directly through the School Helpdesk tab.
           </div>
         </div>
       </div>

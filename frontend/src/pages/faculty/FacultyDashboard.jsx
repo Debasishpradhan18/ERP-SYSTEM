@@ -1,16 +1,39 @@
-import React, { useState } from 'react';
-import { Users, BookOpen, CalendarCheck, Clock, CheckCircle, Save } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Users, BookOpen, Clock, Save } from 'lucide-react';
+import api from '../../services/api';
 import toast from 'react-hot-toast';
 
 const FacultyDashboard = () => {
-  const [selectedSubject, setSelectedSubject] = useState('DBMS');
-  const [students, setStudents] = useState([
-    { id: '22CSE088', name: 'Debasish Pradhan', status: 'Present' },
-    { id: '22CSE089', name: 'Rohan Sharma', status: 'Present' },
-    { id: '22CSE090', name: 'Ananya Sen', status: 'Present' },
-    { id: '22CSE091', name: 'Priya Nayak', status: 'Absent' },
-    { id: '22CSE092', name: 'Amit Mohanty', status: 'Present' },
+  const [selectedSubject, setSelectedSubject] = useState('Science & Lab');
+  const [subjects, setSubjects] = useState([
+    { subjectName: 'Science & Lab', subjectCode: 'SCI10' },
+    { subjectName: 'Mathematics', subjectCode: 'MAT10' },
+    { subjectName: 'Physics Practical', subjectCode: 'SCI10L' },
   ]);
+  const [students, setStudents] = useState([
+    { id: '18', name: 'Debasish Pradhan', status: 'Present' },
+    { id: '22CSE088', name: 'Rohan Sharma', status: 'Present' },
+  ]);
+
+  useEffect(() => {
+    const fetchTeacherDashboard = async () => {
+      try {
+        const res = await api.get('/teacher/dashboard');
+        if (res.data?.success && res.data.data) {
+          if (res.data.data.assignedSubjects?.length) {
+            setSubjects(res.data.data.assignedSubjects);
+            setSelectedSubject(res.data.data.assignedSubjects[0].subjectName);
+          }
+          if (res.data.data.students?.length) {
+            setStudents(res.data.data.students);
+          }
+        }
+      } catch (err) {
+        console.warn('Teacher dashboard fetch note:', err.message);
+      }
+    };
+    fetchTeacherDashboard();
+  }, []);
 
   const toggleStatus = (id) => {
     setStudents(
@@ -28,7 +51,7 @@ const FacultyDashboard = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Faculty Portal</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Teacher Portal</h1>
           <p className="text-sm text-gray-400 mt-1">Class Attendance & Academic Course Management</p>
         </div>
 
@@ -39,9 +62,11 @@ const FacultyDashboard = () => {
             onChange={(e) => setSelectedSubject(e.target.value)}
             className="bg-[#171d2b] border border-[#232a3b] rounded-xl py-2 px-3 text-sm text-white font-semibold focus:outline-none focus:border-[#16A34A]"
           >
-            <option value="DBMS">DBMS (CS601)</option>
-            <option value="DBMS Lab">DBMS Lab (CS601L)</option>
-            <option value="Web Tech">Web Tech (CS604)</option>
+            {subjects.map((sub) => (
+              <option key={sub.subjectCode || sub.subjectName} value={sub.subjectName}>
+                {sub.subjectName} ({sub.subjectCode})
+              </option>
+            ))}
           </select>
         </div>
       </div>

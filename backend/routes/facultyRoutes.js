@@ -5,7 +5,7 @@ import { protect, authorize } from '../middleware/authMiddleware.js';
 const router = express.Router();
 
 router.use(protect);
-router.use(authorize('faculty', 'admin'));
+router.use(authorize('teacher', 'admin'));
 
 router.get('/dashboard', getFacultyDashboard);
 router.post('/attendance', markAttendance);

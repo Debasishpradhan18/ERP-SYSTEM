@@ -31,7 +31,7 @@ const seedMySQL = async () => {
     // 1. Create Users
     const studentUser = await User.create({
       name: 'Debasish Pradhan',
-      email: 'student@campus.edu',
+      email: 'student@schoolerp.edu',
       password: hashedPassword,
       role: 'student',
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
@@ -39,17 +39,17 @@ const seedMySQL = async () => {
     });
 
     const facultyUser = await User.create({
-      name: 'Prof. S. Das',
-      email: 'faculty@campus.edu',
+      name: 'Mrs. Sunita Sharma',
+      email: 'teacher@schoolerp.edu',
       password: hashedPassword,
-      role: 'faculty',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80',
+      role: 'teacher',
+      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=250&q=80',
       phoneNumber: '+91 98765 43210',
     });
 
     const adminUser = await User.create({
       name: 'Chief Administrator',
-      email: 'admin@campus.edu',
+      email: 'admin@schoolerp.edu',
       password: hashedPassword,
       role: 'admin',
       avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80',
@@ -59,22 +59,22 @@ const seedMySQL = async () => {
     // 2. Create Student Record
     const student = await Student.create({
       userId: studentUser.id,
-      rollNumber: '22CSE088',
-      registrationNumber: 'REG-2022-CSE-088',
-      course: 'B.Tech',
-      department: 'Computer Science & Engineering',
-      currentSemester: 6,
-      batch: 'Final Year',
-      sgpa: 8.42,
-      cgpa: 8.31,
-      totalFee: 60000.00,
-      paidFee: 55000.00,
-      dueFee: 5000.00,
-      proctorName: 'Dr. Anand Sharma',
-      proctorEmail: 'anand.sharma@campuserp.edu',
+      rollNumber: '18',
+      registrationNumber: 'SCH-2022-10A-018',
+      course: 'Secondary School (CBSE)',
+      department: 'Class 10 - Section A',
+      currentSemester: 10,
+      batch: 'Class 10-A | Academic Year 2025-26',
+      sgpa: 9.20,
+      cgpa: 9.18,
+      totalFee: 45000.00,
+      paidFee: 41500.00,
+      dueFee: 3500.00,
+      proctorName: 'Mrs. Sunita Sharma',
+      proctorEmail: 'sunita.sharma@schoolerp.edu',
       proctorPhone: '+91 98765 43210',
-      proctorDepartment: 'Computer Science & Engineering',
-      proctorCabin: 'Block B - Room 302',
+      proctorDepartment: 'Senior Science Teacher',
+      proctorCabin: 'Classroom 10-A (2nd Floor)',
     });
 
     // 3. Create Attendance Records
@@ -149,9 +149,9 @@ const seedMySQL = async () => {
 
     console.log('🎉 [MySQL]: Successfully seeded all tables for Campus ERP!');
     console.log('----------------------------------------------------');
-    console.log('Student Login:  student@campus.edu  / password123');
-    console.log('Faculty Login:  faculty@campus.edu  / password123');
-    console.log('Admin Login:    admin@campus.edu    / password123');
+    console.log('Student Login:  18 / SCH-2022-10A-018 / student@schoolerp.edu');
+    console.log('Teacher Login:  teacher@schoolerp.edu');
+    console.log('Admin Login:    admin@schoolerp.edu');
     console.log('----------------------------------------------------');
     process.exit(0);
   } catch (err) {

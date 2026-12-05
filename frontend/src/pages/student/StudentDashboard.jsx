@@ -50,21 +50,21 @@ const StudentDashboard = () => {
       info: 'More info',
     },
     {
-      title: 'Examination',
+      title: 'Report Card',
       icon: BookOpen,
       color: '#16A34A',
       link: '/student/examination',
       info: 'More info',
     },
     {
-      title: 'Proctor',
+      title: 'Class Teacher',
       icon: UserCheck,
       color: '#475569',
       link: '/student/profile',
       info: 'More info',
     },
     {
-      title: 'Due Amount',
+      title: 'School Fees',
       icon: Wallet,
       color: '#DC3545',
       link: '/student/fees',
@@ -78,13 +78,20 @@ const StudentDashboard = () => {
       info: 'More info',
     },
     {
-      title: 'Raise a Problem',
+      title: 'Leave / Help',
       icon: MessageSquare,
       color: '#EA8000',
       link: '/student/complaints',
       info: 'More info',
     },
   ];
+
+  const studentInfo = dashboardData?.student || {};
+  const studentFirstName = (user?.name || studentInfo.name || 'Student').split(' ')[0];
+  const rollNumber = studentInfo.rollNumber || user?.rollNumber || 'N/A';
+  const department = studentInfo.department || user?.department || 'Student Portal';
+  const gradeLabel = studentInfo.grade || dashboardData?.cards?.examination?.grade || 'A1';
+  const percentageLabel = studentInfo.percentage || dashboardData?.cards?.examination?.percentage || '91.8%';
 
   return (
     <div className="space-y-6">
@@ -93,12 +100,12 @@ const StudentDashboard = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Welcome, {user?.name?.split(' ')[0] || 'Debasish'}
+              Welcome, {studentFirstName}
             </h1>
             <span className="text-2xl sm:text-3xl animate-bounce">👋</span>
           </div>
           <p className="text-sm text-gray-400 mt-1 font-medium">
-            {user?.department || 'B.Tech - Computer Science & Engineering'}
+            {department} &bull; Roll No: {rollNumber}
           </p>
         </div>
 
@@ -108,16 +115,16 @@ const StudentDashboard = () => {
             className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#079BB5]/20 to-[#16A34A]/20 border border-[#079BB5]/40 text-xs font-bold text-white flex items-center gap-1.5 hover:brightness-125 transition shadow-sm"
           >
             <CreditCard className="w-3.5 h-3.5 text-[#079BB5]" />
-            <span>Virtual ID 🪪</span>
+            <span>School ID 🪪</span>
           </button>
 
           <div className="px-3.5 py-1.5 rounded-full bg-[#171d2b] border border-[#232a3b] text-xs font-semibold text-[#079BB5] flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Semester 6</span>
+            <span>{department}</span>
           </div>
 
           <div className="px-3.5 py-1.5 rounded-full bg-[#171d2b] border border-[#232a3b] text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
-            <span>CGPA: {dashboardData.student?.cgpa || 8.31}</span>
+            <span>Grade: {gradeLabel} ({percentageLabel})</span>
           </div>
         </div>
       </div>
@@ -153,25 +160,25 @@ const StudentDashboard = () => {
 
           <div className="grid grid-cols-3 gap-4 py-4 my-auto">
             <CircularGauge
-              percentage={dashboardData.attendanceOverview?.theory || 85}
-              label="Theory"
+              percentage={dashboardData.attendanceOverview?.theory || 94}
+              label="Classes"
               color="#079BB5"
             />
             <CircularGauge
-              percentage={dashboardData.attendanceOverview?.lab || 78}
-              label="Lab"
+              percentage={dashboardData.attendanceOverview?.lab || 88}
+              label="Practicals"
               color="#16A34A"
             />
             <CircularGauge
-              percentage={dashboardData.attendanceOverview?.total || 82}
-              label="Total"
+              percentage={dashboardData.attendanceOverview?.total || 92}
+              label="Overall"
               color="#7C3AED"
             />
           </div>
 
           <div className="pt-4 mt-2 border-t border-[#232a3b]/70 flex items-center justify-between text-xs text-gray-400">
-            <span>Minimum Requirement: 75%</span>
-            <span className="text-emerald-400 font-medium">Eligible for Exams</span>
+            <span>CBSE Minimum Requirement: 75%</span>
+            <span className="text-emerald-400 font-medium">Eligible for Final Exams</span>
           </div>
         </div>
 
@@ -220,7 +227,7 @@ const StudentDashboard = () => {
 
           <div className="pt-4 mt-2 border-t border-[#232a3b]/70 flex items-center justify-between text-xs text-gray-400">
             <span>Room location: Block A & B</span>
-            <span className="text-[#079BB5]">3 Classes Today</span>
+            <span className="text-[#079BB5]">{dashboardData.todayTimetable?.length || 0} Classes Today</span>
           </div>
         </div>
       </div>

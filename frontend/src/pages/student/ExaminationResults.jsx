@@ -1,13 +1,37 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Award, Download, Calendar, FileText, CheckCircle, Trophy, Sparkles } from 'lucide-react';
-import { mockExaminationData } from '../../services/api';
+import api, { mockExaminationData } from '../../services/api';
 import confetti from 'canvas-confetti';
 import toast from 'react-hot-toast';
 
 const ExaminationResults = () => {
   const [activeTab, setActiveTab] = useState('Results');
-  const [selectedSemester, setSelectedSemester] = useState('6th Semester');
-  const data = mockExaminationData;
+  const [selectedSemester, setSelectedSemester] = useState('Term 2 Final Assessment');
+  const [data, setData] = useState(mockExaminationData);
+
+  useEffect(() => {
+    const fetchExam = async () => {
+      try {
+        const res = await api.get('/student/examination');
+        if (res.data?.success) {
+          setData((prev) => ({
+            ...prev,
+            currentSemester: res.data.currentSemester || prev.currentSemester,
+            sgpa: res.data.sgpa ?? prev.sgpa,
+            cgpa: res.data.cgpa ?? prev.cgpa,
+            percentage: res.data.percentage || prev.percentage,
+            grade: res.data.grade || prev.grade,
+            rank: res.data.rank || prev.rank,
+            schedule: res.data.schedule?.length ? res.data.schedule : prev.schedule,
+            results: res.data.results?.length ? res.data.results : prev.results,
+          }));
+        }
+      } catch (err) {
+        console.warn('Using fallback exam data:', err.message);
+      }
+    };
+    fetchExam();
+  }, []);
 
   const handleDownloadMarksheet = () => {
     confetti({
@@ -15,14 +39,14 @@ const ExaminationResults = () => {
       spread: 70,
       origin: { y: 0.6 },
     });
-    toast.success('Downloading Official Semester 6 Marksheet PDF...');
+    toast.success('Downloading Official Class 10 Report Card PDF...');
   };
 
   return (
     <div className="space-y-6">
       {/* Navigation Tabs matching reference screenshot */}
       <div className="flex items-center gap-2 border-b border-[#232a3b] pb-4">
-        {['Exam Schedule', 'Internal Marks', 'Results'].map((tab) => (
+        {['Exam Schedule', 'Periodic Tests', 'Results'].map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -32,7 +56,7 @@ const ExaminationResults = () => {
                 : 'text-gray-400 hover:text-white hover:bg-[#161c28]'
             }`}
           >
-            {tab}
+            {tab === 'Results' ? 'Report Card' : tab}
           </button>
         ))}
       </div>
@@ -41,23 +65,21 @@ const ExaminationResults = () => {
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-white tracking-tight">Semester Results</h1>
-              <p className="text-xs text-gray-400 mt-1">Grade cards and academic performance evaluation</p>
+              <h1 className="text-2xl font-bold text-white tracking-tight">Academic Report Card</h1>
+              <p className="text-xs text-gray-400 mt-1">Term-wise evaluation, subject marks, and class rankings</p>
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-gray-400">Semester:</span>
+              <span className="text-xs font-semibold text-gray-400">Assessment:</span>
               <select
                 value={selectedSemester}
                 onChange={(e) => setSelectedSemester(e.target.value)}
                 className="bg-[#171d2b] border border-[#232a3b] rounded-xl py-2 px-3 text-sm text-white font-medium focus:outline-none focus:border-[#079BB5]"
               >
-                <option value="6th Semester">6th Semester</option>
-                <option value="5th Semester">5th Semester</option>
-                <option value="4th Semester">4th Semester</option>
-                <option value="3rd Semester">3rd Semester</option>
-                <option value="2nd Semester">2nd Semester</option>
-                <option value="1st Semester">1st Semester</option>
+                <option value="Term 2 Final Assessment">Term 2 Final Assessment</option>
+                <option value="Term 1 Half-Yearly">Term 1 Half-Yearly Exam</option>
+                <option value="Periodic Test 2">Periodic Test 2 (Unit Test 2)</option>
+                <option value="Periodic Test 1">Periodic Test 1 (Unit Test 1)</option>
               </select>
             </div>
           </div>
@@ -97,7 +119,7 @@ const ExaminationResults = () => {
               </div>
             </div>
 
-            {/* GPA Scorecard & Download Badge */}
+            {/* School Scorecard & Download Badge */}
             <div className="bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl flex flex-col items-center justify-between text-center relative overflow-hidden">
               <div className="w-full">
                 <div className="p-3 bg-amber-500/10 text-amber-400 rounded-full inline-flex mb-3 border border-amber-500/20">
@@ -106,13 +128,15 @@ const ExaminationResults = () => {
 
                 <div className="my-4 space-y-4">
                   <div className="p-4 rounded-xl bg-[#171d2b] border border-[#232a3b]">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">SGPA</p>
-                    <p className="text-4xl font-black text-amber-400 mt-1">{data.sgpa}</p>
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Overall Percentage</p>
+                    <p className="text-4xl font-black text-amber-400 mt-1">{data.percentage || '91.8%'}</p>
+                    <span className="text-[11px] text-gray-400 mt-0.5 block">Grade: {data.grade || 'A1'} (Outstanding)</span>
                   </div>
 
                   <div className="p-4 rounded-xl bg-[#171d2b] border border-[#232a3b]">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">CGPA</p>
-                    <p className="text-4xl font-black text-emerald-400 mt-1">{data.cgpa}</p>
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Class Rank</p>
+                    <p className="text-4xl font-black text-emerald-400 mt-1">{data.rank || '3rd'}</p>
+                    <span className="text-[11px] text-gray-400 mt-0.5 block">Top 5% in Standard 10</span>
                   </div>
                 </div>
               </div>
@@ -122,7 +146,7 @@ const ExaminationResults = () => {
                 className="w-full py-3 bg-[#079BB5] hover:bg-[#06849a] text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-[#079BB5]/20 mt-4"
               >
                 <Download className="w-4 h-4" />
-                <span>Download Marksheet</span>
+                <span>Download Report Card PDF</span>
               </button>
             </div>
           </div>
@@ -131,7 +155,7 @@ const ExaminationResults = () => {
 
       {activeTab === 'Exam Schedule' && (
         <div className="bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl space-y-4">
-          <h2 className="text-lg font-bold text-white tracking-wide">Upcoming Examination Timetable</h2>
+          <h2 className="text-lg font-bold text-white tracking-wide">Upcoming Examination Date Sheet</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -157,17 +181,17 @@ const ExaminationResults = () => {
         </div>
       )}
 
-      {activeTab === 'Internal Marks' && (
+      {activeTab === 'Periodic Tests' && (
         <div className="bg-[#121622] border border-[#232a3b] rounded-2xl p-6 shadow-xl space-y-4">
-          <h2 className="text-lg font-bold text-white tracking-wide">Continuous Internal Assessment</h2>
+          <h2 className="text-lg font-bold text-white tracking-wide">Periodic Assessment & Unit Tests</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#232a3b] text-xs font-semibold uppercase tracking-wider text-gray-400">
                   <th className="py-3 px-4">Subject</th>
-                  <th className="py-3 px-4">Mid Test 1 (30)</th>
-                  <th className="py-3 px-4">Mid Test 2 (30)</th>
-                  <th className="py-3 px-4">Assignment (10)</th>
+                  <th className="py-3 px-4">Unit Test 1 (20)</th>
+                  <th className="py-3 px-4">Unit Test 2 (20)</th>
+                  <th className="py-3 px-4">Notebook / Project (10)</th>
                   <th className="py-3 px-4">Internal Total (50)</th>
                 </tr>
               </thead>

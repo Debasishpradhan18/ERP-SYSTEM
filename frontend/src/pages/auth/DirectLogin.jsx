@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, Lock, Eye, EyeOff, RefreshCw, GraduationCap } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { User, Eye, EyeOff, RefreshCw, GraduationCap } from 'lucide-react';
+import { useAuth, getDashboardPath } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 
 const DirectLogin = () => {
   const navigate = useNavigate();
   const { loginUser, loading } = useAuth();
 
-  const [username, setUsername] = useState('22CSE088');
-  const [password, setPassword] = useState('password123');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [captchaInput, setCaptchaInput] = useState('');
-  const [generatedCaptcha, setGeneratedCaptcha] = useState('7RZD');
+  const [generatedCaptcha, setGeneratedCaptcha] = useState('');
 
   const generateNewCaptcha = () => {
     const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -32,7 +32,7 @@ const DirectLogin = () => {
     e.preventDefault();
 
     if (!username.trim() || !password.trim()) {
-      toast.error('Please enter your Username and Password');
+      toast.error('Please enter your Roll No, Admission No, or Email and Password');
       return;
     }
 
@@ -42,21 +42,13 @@ const DirectLogin = () => {
       return;
     }
 
-    const res = await loginUser(username.trim(), password.trim());
-    if (res?.success) {
-      const userRole = res.user?.role || (username.toLowerCase().includes('admin') ? 'admin' : username.toLowerCase().includes('faculty') ? 'faculty' : 'student');
-      
-      toast.success(`Welcome to Campus ERP (${userRole.toUpperCase()})!`);
-
-      if (userRole === 'admin') {
-        navigate('/admin/dashboard');
-      } else if (userRole === 'faculty') {
-        navigate('/faculty/dashboard');
-      } else {
-        navigate('/student/dashboard');
-      }
+    const res = await loginUser(username.trim(), password);
+    if (res?.success && res.user?.role) {
+      const targetPath = getDashboardPath(res.user.role);
+      toast.success(`Welcome back, ${res.user.name}!`);
+      navigate(targetPath, { replace: true });
     } else {
-      toast.error(res?.message || 'Invalid Username or Password');
+      toast.error(res?.message || 'Invalid Credentials');
       generateNewCaptcha();
     }
   };
@@ -74,34 +66,35 @@ const DirectLogin = () => {
         </div>
 
         <h1 className="text-xl sm:text-2xl font-black text-white tracking-wide uppercase">
-          Campus ERP
+          School ERP
         </h1>
         <p className="text-xs text-[#079BB5] font-semibold tracking-wider uppercase mt-0.5">
-          College Management System
+          Student & Academic Portal
         </p>
       </div>
 
-      {/* Main Single Login Card */}
+      {/* Main Single Common Login Card */}
       <div className="w-full max-w-sm sm:max-w-md bg-[#121622] border border-[#232a3b] rounded-3xl p-6 sm:p-8 shadow-2xl relative">
         <div className="mb-6">
           <h2 className="text-2xl font-black text-white tracking-wider uppercase">
             LOGIN
           </h2>
           <p className="text-xs text-gray-400 mt-1">
-            Enter your Roll Number or University Email to access your portal
+            Enter your Roll Number, Admission Number, or registered Email to continue
           </p>
         </div>
 
-        {/* The Direct Form */}
+        {/* Common Login Form */}
         <form onSubmit={handleLogin} className="space-y-4">
-          {/* Username Field */}
+          {/* Identifier Field */}
           <div>
             <div className="relative">
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Username / Roll Number / Admin Email"
+                placeholder="Roll No / Admission No / Email"
+                autoComplete="username"
                 className="w-full bg-[#171d2b] border border-[#232a3b] rounded-2xl py-3 pl-4 pr-11 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#079BB5] transition"
                 required
               />
@@ -117,12 +110,14 @@ const DirectLogin = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
+                autoComplete="current-password"
                 className="w-full bg-[#171d2b] border border-[#232a3b] rounded-2xl py-3 pl-4 pr-11 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#079BB5] transition"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
               >
                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -163,50 +158,15 @@ const DirectLogin = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-[#DC3545] hover:bg-[#b52a38] text-white font-black tracking-wider uppercase rounded-2xl text-sm transition shadow-xl shadow-[#DC3545]/20 flex items-center justify-center gap-2 active:scale-[0.98] mt-2"
+            className="w-full py-3.5 bg-[#DC3545] hover:bg-[#b52a38] disabled:opacity-60 text-white font-black tracking-wider uppercase rounded-2xl text-sm transition shadow-xl shadow-[#DC3545]/20 flex items-center justify-center gap-2 active:scale-[0.98] mt-2"
           >
             {loading ? 'Verifying...' : 'LOGIN'}
           </button>
         </form>
 
-        {/* Quick Demo Switcher Pills in Footer (Super helpful for instant testing) */}
-        <div className="mt-6 pt-4 border-t border-[#232a3b] text-center space-y-3">
-          <p className="text-[11px] text-gray-400">Quick Fill Credentials for Testing:</p>
-          <div className="flex items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setUsername('22CSE088');
-                setPassword('password123');
-              }}
-              className="px-2.5 py-1 rounded-lg bg-[#079BB5]/10 text-[#079BB5] text-xs font-semibold hover:bg-[#079BB5]/20 border border-[#079BB5]/30 transition"
-            >
-              Fill Student
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setUsername('admin@campus.edu');
-                setPassword('password123');
-              }}
-              className="px-2.5 py-1 rounded-lg bg-[#7C3AED]/10 text-[#7C3AED] text-xs font-semibold hover:bg-[#7C3AED]/20 border border-[#7C3AED]/30 transition"
-            >
-              Fill Admin
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setUsername('faculty@campus.edu');
-                setPassword('password123');
-              }}
-              className="px-2.5 py-1 rounded-lg bg-[#16A34A]/10 text-[#16A34A] text-xs font-semibold hover:bg-[#16A34A]/20 border border-[#16A34A]/30 transition"
-            >
-              Fill Faculty
-            </button>
-          </div>
-
-          <p className="text-[10px] text-gray-500 pt-1">
-            &copy; {new Date().getFullYear()} Campus ERP Inc. All rights reserved.
+        <div className="mt-6 pt-4 border-t border-[#232a3b] text-center">
+          <p className="text-[10px] text-gray-500">
+            &copy; {new Date().getFullYear()} School ERP System. All rights reserved.
           </p>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Users, GraduationCap, Building2, AlertTriangle } from 'lucide-react';
 import {
   PieChart,
@@ -11,14 +11,34 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import { mockAdminStats } from '../../services/api';
+import api, { mockAdminStats } from '../../services/api';
 
 const AdminDashboard = () => {
-  const { stats, attendanceSummary, complaintsOverview } = mockAdminStats;
+  const [dashboard, setDashboard] = useState(mockAdminStats);
+
+  useEffect(() => {
+    const fetchAdminStats = async () => {
+      try {
+        const res = await api.get('/admin/dashboard');
+        if (res.data?.success) {
+          setDashboard({
+            stats: res.data.stats,
+            attendanceSummary: res.data.attendanceSummary,
+            complaintsOverview: res.data.complaintsOverview,
+          });
+        }
+      } catch (err) {
+        console.warn('Admin stats fetch note:', err.message);
+      }
+    };
+    fetchAdminStats();
+  }, []);
+
+  const { stats, attendanceSummary, complaintsOverview } = dashboard;
 
   const donutData = [
-    { name: 'Present (82%)', value: 82, color: '#079BB5' },
-    { name: 'Absent (18%)', value: 18, color: '#DC3545' },
+    { name: `Present (${attendanceSummary?.present ?? 82}%)`, value: attendanceSummary?.present ?? 82, color: '#079BB5' },
+    { name: `Absent (${attendanceSummary?.absent ?? 18}%)`, value: attendanceSummary?.absent ?? 18, color: '#DC3545' },
   ];
 
   return (
